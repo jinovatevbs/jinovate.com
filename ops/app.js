@@ -233,7 +233,7 @@ function clientScreen() {
   var open = ts.filter(isOpen).sort(byDue), done = ts.filter(function (t) { return !isOpen(t); }).sort(function (a, b) { return a.closed < b.closed ? 1 : -1; });
   var h = header(shortClient(c.name), (c.type || '') + (c.gstin ? ' · ' + c.gstin : ''), true);
   h += '<div class="pad"><div class="acts">' + '<button class="btn" data-a="addfor" data-id="' + esc(c.id) + '">➕ Iska kaam</button>' +
-    (/^https:\/\//.test(c.folder) ? '<a class="btn o" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="' + esc(c.folder) + '" target="_blank" rel="noopener">📁 Drive folder</a>' : '<button class="btn o" disabled>📁 Folder nahi</button>') +
+    (/^https:\/\//.test(c.folder) ? '<a class="btn o" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="' + esc(c.folder) + '" target="_blank" rel="noopener noreferrer">📁 Drive folder</a>' : '<button class="btn o" disabled>📁 Folder nahi</button>') +
     '</div>' + (isAdmin() && c.notes ? '<div class="card" style="font-size:14px">📌 ' + esc(c.notes) + '</div>' : '') + '</div>';
   h += open.length ? section('Chal rahe kaam', '', open, true) : '<div class="empty">Is client ka koi kaam pending nahi</div>';
   if (done.length) h += section('Ho chuke', '', done.slice(0, 30), true);
@@ -268,14 +268,14 @@ function ticketScreen() {
     '<span class="tag">👤 ' + esc(t.owner) + '</span><span class="tag">' + esc(t.category) + '</span>' + (t.priority === 'HIGH' ? '<span class="tag" style="background:var(--redbg);color:var(--red)">Urgent</span>' : '') + '</div>' +
     (t.waiting ? '<p class="det" style="color:var(--yel)">⏳ Waiting: ' + esc(t.waiting) + '</p>' : '') +
     (t.details ? '<p class="det">' + linkify(t.details) + '</p>' : '') +
-    (t.proofRef || t.proofLink ? '<p class="det">🧾 Proof: ' + esc(t.proofRef.replace(/^'/, '')) + ' ' + (/^https:\/\//.test(t.proofLink) ? '<a href="' + esc(t.proofLink) + '" target="_blank" rel="noopener">file kholo</a>' : '') + '</p>' : '') +
+    (t.proofRef || t.proofLink ? '<p class="det">🧾 Proof: ' + esc(t.proofRef.replace(/^'/, '')) + ' ' + (/^https:\/\//.test(t.proofLink) ? '<a href="' + esc(t.proofLink) + '" target="_blank" rel="noopener noreferrer">file kholo</a>' : '') + '</p>' : '') +
     '<p class="hint">Banaya ' + esc(nice(t.created)) + ' · ' + esc(t.createdBy) + (t.reopen ? ' · ' + t.reopen + 'x wapas aaya' : '') + '</p></div>';
   if (b.length) h += '<div class="acts">' + b.join('') + '</div>';
   h += '<div class="card"><label class="lb" for="cm">Comment / update likho</label><textarea class="in" id="cm" placeholder="Jaise: client ko call kiya, kal data bhejega"></textarea><div style="height:10px"></div><button class="btn ghost" data-a="comment" data-id="' + esc(t.id) + '">Comment save karo</button></div>';
   h += '<div class="card"><label class="lb">History</label><div class="hist" id="hist">' + (V.hist && V.hist.id === t.id ? histHtml(V.hist.l) : 'Load ho raha hai…') + '</div></div>';
   return h + '</div><div class="body"></div>';
 }
-function linkify(s) { return esc(s).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + (u.length > 40 ? u.substring(0, 40) + '…' : u) + '</a>'; }); }
+function linkify(s) { return esc(s).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + (u.length > 40 ? u.substring(0, 40) + '…' : u) + '</a>'; }); }
 function histHtml(l) {
   if (!l.length) return '–';
   return l.slice().reverse().map(function (x) { return '<div>' + esc(nice(x.at)) + ' ' + esc(x.at.substring(11)) + ' · <b>' + esc(x.user) + '</b> · ' + esc(x.action === 'STATUS' ? (x.from + ' → ' + x.to) : x.action === 'COMMENT' ? '💬' : x.action) + (x.note ? ' — ' + esc(x.note) : '') + '</div>'; }).join('');
