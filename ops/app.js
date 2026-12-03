@@ -148,7 +148,7 @@ function row(t, showOwner) {
   var d = dueTxt(t), st = t.status !== 'Open' ? '<span class="tag t-' + esc(t.status.replace(' ', '')) + '">' + esc(t.status === 'In Progress' ? 'Chal raha' : t.status) + '</span>' : '';
   return '<div class="row ' + esc(t.priority) + (BUSY[t.id] ? ' saving' : '') + (V.flash === t.id ? ' flash' : '') + '" role="button" tabindex="0" data-a="open" data-id="' + esc(t.id) + '">' +
     avatar(t.client) + '<div class="rb"><p class="rn">' + esc(t.title) + '</p>' +
-    '<p class="rs">' + by + st + '<span class="d ' + d.c + '">' + esc(d.s) + '</span> · ' + esc(shortClient(t.client)) + (showOwner || t.owner !== me() ? ' · 👤 ' + esc(t.owner) : '') + '</p>' +
+    '<p class="rs"><span class="tid">' + esc(t.id) + '</span>' + by + st + '<span class="d ' + d.c + '">' + esc(d.s) + '</span> · ' + esc(shortClient(t.client)) + (showOwner || t.owner !== me() ? ' · 👤 ' + esc(t.owner) : '') + '</p>' +
     (t.status === 'Waiting' && t.waiting ? '<p class="rs">⏳ ' + esc(t.waiting) + '</p>' : '') + '</div>' + rowBtn(t) + '</div>';
 }
 function section(title, cls, list, showOwner) {
