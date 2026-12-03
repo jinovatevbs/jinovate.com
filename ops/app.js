@@ -178,6 +178,13 @@ function todayScreen() {
       return '<b>' + esc(u) + '</b>: ' + o.length + ' open · <span style="color:var(--red)">' + o.filter(function (t) { return t.status !== 'Review' && t.due && t.due < T; }).length + ' late</span>';
     }).join('<br>');
     if (oth) h += '<button class="install" style="width:calc(100% - 24px);text-align:left;border:0" data-a="tab" data-v="dir"><span style="flex:1">👔 ' + oth + '</span><span class="chip on" style="flex:none">Director view</span></button>';
+  } else {
+    D.users.filter(function (u) { return u !== me(); }).forEach(function (u) {
+      var o = D.tickets.filter(function (t) { return t.owner === u && isOpen(t); });
+      if (!o.length) return;
+      var lt = o.filter(function (t) { return t.status !== 'Review' && t.due && t.due < T; }).length;
+      h += '<button class="install" style="width:calc(100% - 24px);text-align:left;border:0" data-a="whoall" data-v="' + esc(u) + '"><span style="flex:1">👤 <b>' + esc(u) + ' ke kaam</b>: ' + o.length + ' open' + (lt ? ' · <span style="color:var(--red)">' + lt + ' late</span>' : '') + '</span><span class="chip on" style="flex:none">Dekho</span></button>';
+    });
     var rv = D.tickets.filter(function (t) { return t.status === 'Review'; }).sort(byDue);
     h += section('Aapke review ke liye', 'bl', rv, true);
   }
@@ -393,7 +400,7 @@ function recScreen() {
   var mine = REC.filter(function (r) { return r.start; }), sys = REC.filter(function (r) { return !r.start; });
   var rr = function (r) {
     return '<div class="row' + (r.active ? '' : ' saving') + '">' + avatar(r.client) + '<div class="rb"><p class="rn">' + esc(r.title) + '</p><p class="rs"><b>' + esc(recWhen(r)) + '</b> · ' + esc(shortClient(r.client)) + ' · 👤 ' + esc(r.owner) + '</p></div>' +
-      '<button class="ab ' + (r.active ? 'go' : 'ok') + '" data-a="rectog" data-id="' + esc(r.id) + '"><span>' + (r.active ? '⏸' : '▶') + '</span>' + (r.active ? 'Roko' : 'Chalu') + '</button></div>';
+      (isAdmin() || r.owner === me() || r.by === me() ? '<button class="ab ' + (r.active ? 'go' : 'ok') + '" data-a="rectog" data-id="' + esc(r.id) + '"><span>' + (r.active ? '⏸' : '▶') + '</span>' + (r.active ? 'Roko' : 'Chalu') + '</button>' : '') + '</div>';
   };
   h += mine.length ? '<h2 class="sh"><span>App se bane<span class="c">' + mine.length + '</span></span></h2><div class="list">' + mine.map(rr).join('') + '</div>' : '<div class="empty"><b>Abhi koi nahi</b>Roz / hafte / mahine / saal wale kaam yahan set karo</div>';
   if (sys.length) h += '<h2 class="sh"><span>Compliance (GST/TDS/ROC…)<span class="c">' + sys.length + '</span></span></h2><div class="list">' + sys.map(rr).join('') + '</div>';
@@ -673,6 +680,7 @@ document.addEventListener('click', function (ev) {
     case 'client': V.scr = 'client'; V.cid = id; render(); window.scrollTo(0, 0); break;
     case 'showlater': V.showLater = true; rerender(); break;
     case 'filt': V.all[el.dataset.k] = v; rerender(); break;
+    case 'whoall': V.all.who = v; V.all.st = 'open'; V.all.q = ''; go('all'); break;
     case 'start': move(id, 'In Progress', {}, { optimistic: true, msg: 'Shuru ✓' }); break;
     case 'resume': move(id, 'In Progress', {}, { optimistic: true, msg: 'Phir chalu ✓' }); break;
     case 'approve': move(id, 'Done', {}, { optimistic: true, msg: 'Approve – Done ✓' }); break;
