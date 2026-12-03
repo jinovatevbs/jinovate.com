@@ -327,7 +327,7 @@ function addScreen() {
       (N.dueMode === 'd' ? '<input class="in" type="date" id="ndd" min="' + addDays(T, -30) + '" value="' + esc(N.due) + '" style="margin-top:10px">' : '') +
       (N.due && N.dueMode !== 'd' ? '<p class="hint">Due: ' + esc(nice(N.due)) + '</p>' : '') + '</div>';
   }
-  if (!isPrivC(N.cid)) h += '<div><label class="lb">Kiska kaam?</label><div class="chips">' + D.users.filter(function (u) { return isAdmin() || !N.rec || u === me(); }).map(function (u) { return '<button class="chip' + (N.owner === u ? ' on' : '') + '" data-a="no" data-v="' + esc(u) + '">' + (u === me() ? 'Mera' : esc(u)) + '</button>'; }).join('') + '</div></div>';
+  if (!isPrivC(N.cid)) h += '<div><label class="lb">Kiska kaam?</label><div class="chips">' + D.users.map(function (u) { return '<button class="chip' + (N.owner === u ? ' on' : '') + '" data-a="no" data-v="' + esc(u) + '">' + (u === me() ? 'Mera' : esc(u)) + '</button>'; }).join('') + '</div></div>';
   else h += '<p class="hint" style="margin:0">🔒 Ye kaam sirf aapko dikhega – Nirmala ko nahi, billing/score mein nahi.</p>';
   h += '<div><label class="lb">Kitna zaroori?</label><div class="chips"><button class="chip' + (N.pri === 'MED' ? ' on' : '') + '" data-a="np" data-v="MED">Normal</button><button class="chip red' + (N.pri === 'HIGH' ? ' on' : '') + '" data-a="np" data-v="HIGH">🔴 Urgent</button><button class="chip' + (N.pri === 'LOW' ? ' on' : '') + '" data-a="np" data-v="LOW">Aaram se</button></div></div>';
   h += '<div><label class="lb">Type ' + (N.cat && N.catAuto ? '<span style="font-weight:500">(apne aap chuna)</span>' : '') + '</label><div class="chips">' + D.categories.map(function (x) { return '<button class="chip' + (N.cat === x ? ' on' : '') + '" data-a="nk" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
@@ -732,7 +732,7 @@ document.addEventListener('click', function (ev) {
     case 'nsave': saveNew(); break;
     case 'dirf': V.dir[el.dataset.k] = v; rerender(); break;
     case 'dirall': V.all = { q: '', st: el.dataset.k, who: v }; go('all'); break;
-    case 'nrec': readNew(); NEW.rec = v === '1'; NEW.err = ''; if (NEW.rec && !isAdmin()) NEW.owner = me(); rerender(); break;
+    case 'nrec': readNew(); NEW.rec = v === '1'; NEW.err = ''; rerender(); break;
     case 'nfreq': readNew(); NEW.freq = v; NEW.rday = ''; NEW.err = ''; rerender(); break;
     case 'nrday': readNew(); NEW.rday = v; rerender(); break;
     case 'recnew': NEW = newDraft(); NEW.rec = true; V.tab = 'add'; V.scr = null; render(); window.scrollTo(0, 0); break;
