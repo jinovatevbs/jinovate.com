@@ -565,7 +565,13 @@ function closeSheet() { SHEET = null; rerender(); }
 
 function finishSheet(t) {
   var adm = isAdmin() && t.owner === me(), strict = D.proofCategories.indexOf(t.category) !== -1;
-  openSheet({ focus: 'fr', html: function () {
+  openSheet({ focus: adm ? 'fr' : 'fn', html: function () {
+    if (!adm) return '<h2>Ho gaya? 👍</h2><p class="hint" style="margin:0">' + esc(t.title) + '</p><div class="stack">' +
+      '<div><label class="lb" for="fn">Kuch batana ho to (optional)</label><input class="in" id="fn" placeholder="Jaise: invoice bana ke bhej diya"></div>' +
+      '<details><summary class="lnk" style="text-align:left;padding:4px 0">📎 ARN / challan no. ya Drive link hai? (optional)</summary><div class="stack" style="margin-top:8px">' +
+      '<input class="in" id="fr" autocomplete="off" autocapitalize="characters" placeholder="ARN / SRN / challan / ack no.">' +
+      '<input class="in" id="fl" type="url" placeholder="https://drive.google.com/…"></div></details>' +
+      '<div id="ferr"></div><button class="btn g" data-a="finishgo" data-id="' + esc(t.id) + '">📤 Review bhejo</button><button class="lnk" data-a="close">Rehne do</button></div>';
     return '<h2>' + (adm ? 'Done karo' : 'Review ke liye bhejo') + '</h2><p class="hint" style="margin:0">' + esc(t.title) + '</p><div class="stack">' +
       '<div><label class="lb" for="fr">ARN / SRN / challan / ack no.' + (!adm && strict ? ' *' : ' (ho to)') + '</label><input class="in" id="fr" autocomplete="off" autocapitalize="characters"></div>' +
       '<div><label class="lb" for="fl">Drive file link (optional)</label><input class="in" id="fl" type="url" placeholder="https://drive.google.com/…"></div>' +
@@ -687,7 +693,12 @@ document.addEventListener('click', function (ev) {
     case 'finish': finishSheet(t); break;
     case 'finishgo': {
       var adm = isAdmin() && t.owner === me();
-      move(id, adm ? 'Done' : 'Review', { proofRef: $('#fr').value.trim(), proofLink: $('#fl').value.trim(), note: $('#fn').value.trim() }, { msg: adm ? 'Done ✓' : 'Review mein bhej diya ✓' });
+      var pr = $('#fr').value.trim(), pl = $('#fl').value.trim(), nt = $('#fn').value.trim();
+      if (!adm) {   // proof is optional for the team: mark it clearly instead of blocking
+        if (!pr && !pl) pr = 'NO-PROOF';
+        if (nt.length < 20) nt = (nt ? nt + ' – ' : '') + 'kaam ho gaya, review ke liye bheja';
+      }
+      move(id, adm ? 'Done' : 'Review', { proofRef: pr, proofLink: pl, note: nt }, { msg: adm ? 'Done ✓' : 'Review mein bhej diya ✓' });
       break; }
     case 'wait': waitSheet(t); break;
     case 'waitgo': { var w = v || ($('#wv') && $('#wv').value.trim()); if (!w || w.length < 3) { toast('Kiska wait hai – chuno ya likho', true); break; } SHEET = null; move(id, 'Waiting', { waiting: w }, { optimistic: true, msg: 'Waiting mein ✓' }); break; }
