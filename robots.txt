@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /ops/
+Disallow: /docs/
 Sitemap: https://www.jinovate.com/sitemap.xml
