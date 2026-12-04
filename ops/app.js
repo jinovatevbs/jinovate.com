@@ -58,6 +58,10 @@ function initials(n) {
 }
 function avatar(name) { return '<span class="av" style="background:' + AVC[hash(name) % AVC.length] + '" aria-hidden="true">' + esc(initials(name)) + '</span>'; }
 function shortClient(n) { return String(n || '').replace(/\s+(Pvt\.?\s*Ltd\.?|Private Limited|LLP)$/i, ''); }
+/* Claude chat: each team member has one ticket titled '💬 Claude Chat – <name>' (Status Waiting). Its COMMENT log is the chat; Claude answers by adding COMMENT rows as user 'Claude'. Kept out of all work lists. */
+function isChatT(t) { return /^💬 Claude Chat/.test(String(t && t.title || '')); }
+function setD(d) { if (d && d.tickets) { d.chats = (d.chats || []).concat(d.tickets.filter(isChatT)); d.tickets = d.tickets.filter(function (t) { return !isChatT(t); }); } D = d; return D; }
+function myChat() { var c = (D && D.chats) || []; for (var i = 0; i < c.length; i++) if (c[i].owner === me()) return c[i]; return null; }
 function saveBoot() { if (D) ls(LS.boot, JSON.stringify(D)); }
 function upsert(t) { if (!t) return; for (var i = 0; i < D.tickets.length; i++) if (D.tickets[i].id === t.id) { D.tickets[i] = t; saveBoot(); return; } D.tickets.push(t); saveBoot(); }
 function guessCat(s) {
@@ -89,6 +93,7 @@ function render() {
   else if (V.tab === 'all') h = allScreen();
   else if (V.tab === 'clients') h = clientsScreen();
   else if (V.tab === 'eod') h = eodScreen();
+  else if (V.tab === 'chat') h = chatScreen();
   else if (V.tab === 'score') h = scoreScreen();
   else if (V.tab === 'rec') h = recScreen();
   else if (V.tab === 'dir') h = directorScreen();
@@ -125,6 +130,7 @@ function navHtml() {
 function menuHtml() {
   return '<div class="menu" data-a="menubg"><div class="mp"><div class="who"><p style="margin:0;font-size:19px;font-weight:800">' + esc(me()) + '</p><p class="rs">' + (isAdmin() ? 'Admin' : 'Team') + '</p></div>' +
     (isAdmin() ? '<button class="item" data-a="tab" data-v="dir">👔 Director view</button><button class="item" data-a="tab" data-v="eod">📝 EOD</button>' : '') +
+    '<button class="item" data-a="tab" data-v="chat">💬 Claude se baat</button>' +
     '<button class="item" data-a="tab" data-v="rec">🔁 Recurring kaam</button>' +
     '<button class="item" data-a="tab" data-v="score">🏆 Score</button>' +
     '<button class="item" data-a="pinchange">🔑 PIN badlo</button>' +
@@ -489,6 +495,27 @@ function directorScreen() {
 }
 
 /* ---------- EOD ---------- */
+/* ---------- CLAUDE CHAT ---------- */
+var CH = null;
+function loadChat() {
+  var c = myChat(); if (!c) return;
+  api('log', { id: c.id }).then(function (l) { CH = { id: c.id, l: l.filter(function (x) { return x.action === 'COMMENT' && x.note; }) }; if (V.tab === 'chat' && !V.scr) { var box = $('#chatbox'); if (box) { box.innerHTML = chatHtml(); box.scrollTop = box.scrollHeight; } else rerender(); } }).catch(function (e) { toast(e.message, true); });
+}
+function chatHtml() {
+  if (!CH) return '<p class="hint" style="text-align:center">Load ho raha hai…</p>';
+  if (!CH.l.length) return '<p class="hint" style="text-align:center">Abhi koi baat nahi hui. Neeche apna sawaal ya kaam likho.</p>';
+  return CH.l.map(function (x) { var mine = x.user === me(); return '<div class="bub ' + (mine ? 'me' : 'cl') + '">' + (mine ? '' : '<b>' + esc(x.user) + '</b>') + '<div>' + linkify(x.note) + '</div><span>' + esc(nice(x.at)) + ' ' + esc(String(x.at).substring(11, 16)) + '</span></div>'; }).join('');
+}
+function chatScreen() {
+  var h = header('Claude se baat', 'Jawab aam taur par 1 ghante mein');
+  var c = myChat();
+  if (!c) return h + '<div class="pad"><div class="empty">Aapke liye chat abhi chalu nahi hai – Sir ko batao.</div></div><div class="body"></div>';
+  h += '<div class="pad"><div class="chatbox" id="chatbox">' + chatHtml() + '</div>';
+  h += '<div class="card"><label class="lb" for="chm">Claude ko likho</label><textarea class="in" id="chm" placeholder="Jaise: PrudentBit ka Nov GSTR-1 ka data kahan hai? / Ye kaam kaise karna hai?"></textarea><div style="height:10px"></div>' +
+    '<button class="btn" data-a="chatsend" data-id="' + esc(c.id) + '">Bhejo</button> <button class="btn ghost" data-a="chatload">↻ Naye jawab dekho</button>' +
+    '<p class="hint">Claude har ghante messages padhta hai aur yahin jawab deta hai. Koi naya kaam ho to Claude ticket bana dega. Paise, billing ya Sir ke decision wali baat Sir ko jayegi.</p></div>';
+  return h + '</div><div class="body"></div>';
+}
 function eodScreen() {
   var T = todayStr(), m = me();
   var cleared = D.tickets.filter(function (t) { return t.owner === m && ((t.submitted || '').substring(0, 10) === T || (t.closed || '').substring(0, 10) === T) && t.status !== 'Cancelled'; });
@@ -667,7 +694,7 @@ function edit(id, p, msg) {
     .catch(function (e) { sheetErr(e.message); });
 }
 
-function go(tab) { V.tab = tab; V.scr = null; MENU = false; SHEET = null; if (tab === 'add' && !NEW) NEW = newDraft(); if (tab === 'bill') { B = null; } if (tab === 'rec') { REC = null; } if (tab === 'dir') { DIR = null; } render(); window.scrollTo(0, 0); }
+function go(tab) { V.tab = tab; V.scr = null; MENU = false; SHEET = null; if (tab === 'add' && !NEW) NEW = newDraft(); if (tab === 'bill') { B = null; } if (tab === 'rec') { REC = null; } if (tab === 'dir') { DIR = null; } if (tab === 'chat') { loadChat(); } render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-a]'); if (!el) return;
@@ -717,6 +744,12 @@ document.addEventListener('click', function (ev) {
       var c = $('#cm').value.trim(); if (c.length < 2) { toast('Comment khaali hai', true); break; }
       el.disabled = true;
       api('comment', { id: id, note: c }).then(function () { toast('Comment save ✓'); $('#cm').value = ''; el.disabled = false; loadHist(id); }).catch(function (e) { el.disabled = false; toast(e.message, true); });
+      break; }
+    case 'chatload': CH = null; rerender(); loadChat(); break;
+    case 'chatsend': {
+      var cm = $('#chm').value.trim(); if (cm.length < 2) { toast('Message khaali hai', true); break; }
+      el.disabled = true;
+      api('comment', { id: id, note: cm }).then(function () { toast('Bhej diya ✓ – jawab yahin aayega'); $('#chm').value = ''; el.disabled = false; loadChat(); }).catch(function (e) { el.disabled = false; toast(e.message, true); });
       break; }
     case 'close': closeSheet(); break;
     /* add */
@@ -812,7 +845,7 @@ function loginHtml() {
   return h + '<p class="hint" style="text-align:center;margin-top:18px">Sirf Jinovate team ke liye</p></div></div>';
 }
 function loginDone(r) {
-  TOKEN = r.token; ls(LS.tok, TOKEN); D = r.boot; saveBoot(); L = { mode: 'pin', err: '', msg: '', busy: false };
+  TOKEN = r.token; ls(LS.tok, TOKEN); setD(r.boot); saveBoot(); L = { mode: 'pin', err: '', msg: '', busy: false };
   V.tab = 'aaj'; V.scr = null; render();
 }
 function lval(id) { var e = $('#' + id); return e ? e.value.trim() : ''; }
@@ -844,15 +877,15 @@ function refresh(manual) {
   if (!TOKEN) return;
   if (manual) toast('Refresh ho raha hai…');
   return api('boot').then(function (d) {
-    D = d; saveBoot(); if (V.tab === 'bill' && manual) B = null;
+    setD(d); saveBoot(); if (V.tab === 'bill' && manual) B = null;
     if (!SHEET && !MENU && V.tab !== 'add' && !dirty() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) rerender();
     if (manual) toast('Taaza ✓');
   }).catch(function (e) { if (manual) toast(e.message, true); });
 }
 (function start() {
   TOKEN = ls(LS.tok);
-  try { D = JSON.parse(ls(LS.boot) || 'null'); } catch (e) { D = null; }
-  if (TOKEN && !D) { $('#app').innerHTML = '<div class="boot"><img src="icon-192.png" alt="" width="72" height="72"><p>Data aa raha hai…</p></div>'; api('boot').then(function (d) { D = d; saveBoot(); render(); }).catch(function (e) { toast(e.message, true); logout(true); }); }
+  try { setD(JSON.parse(ls(LS.boot) || 'null')); } catch (e) { D = null; }
+  if (TOKEN && !D) { $('#app').innerHTML = '<div class="boot"><img src="icon-192.png" alt="" width="72" height="72"><p>Data aa raha hai…</p></div>'; api('boot').then(function (d) { setD(d); saveBoot(); render(); }).catch(function (e) { toast(e.message, true); logout(true); }); }
   else { render(); if (TOKEN) refresh(false); }
   setInterval(function () { if (TOKEN && D && document.visibilityState === 'visible' && !SHEET && !MENU) refresh(false); }, 120000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && TOKEN && D) refresh(false); });
