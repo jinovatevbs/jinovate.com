@@ -509,7 +509,7 @@ function chatHtml() {
 var CHAT_URL = 'https://script.google.com/a/macros/jinovate.com/s/AKfycbwLM5TNaiRHVw6ipFmbEOSWBz3G6zBXzAgeufDm95AqPYmZTnZtqEfZ3J7SxbGf8OaH/exec';
 function chatScreen() {
   var h = header('Claude se baat', 'Turant jawab – kuch second mein');
-  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href='+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Wahan jawab kuch second mein aata hai. Neeche wali chat wahi baatein dikhati hai; yahan likha message Claude 1 ghante mein dekhta hai.</p></div>';
+  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Wahan jawab kuch second mein aata hai. Neeche wali chat wahi baatein dikhati hai; yahan likha message Claude 1 ghante mein dekhta hai.</p></div>';
   var c = myChat();
   if (!c) return h + '<div class="pad"><div class="empty">Aapke liye chat abhi chalu nahi hai – Sir ko batao.</div></div><div class="body"></div>';
   h += '<div class="pad"><div class="chatbox" id="chatbox">' + chatHtml() + '</div>';
