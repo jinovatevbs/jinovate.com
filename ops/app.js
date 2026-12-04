@@ -10,7 +10,7 @@ var NEW = null, SHEET = null, MENU = false, BUSY = {}, DPROMPT = null;
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 function $(s) { return document.querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function toast(m, bad) { var t = $('#toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, bad ? 4200 : 2600); }
+function toast(m, bad) { var t = $('#toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, Math.max(bad ? 4200 : 2600, String(m).length * 60)); }
 function buzz(n) { try { if (navigator.vibrate) navigator.vibrate(n || 15); } catch (e) {} }
 
 /* ---------------- API ---------------- */
@@ -133,6 +133,8 @@ function menuHtml() {
   return '<div class="menu" data-a="menubg"><div class="mp"><div class="who"><p style="margin:0;font-size:19px;font-weight:800">' + esc(me()) + '</p><p class="rs">' + (isAdmin() ? 'Admin' : 'Team') + '</p></div>' +
     (isAdmin() ? '<button class="item" data-a="tab" data-v="dir">👔 Director view</button><button class="item" data-a="tab" data-v="eod">📝 EOD</button>' : '') +
     '<button class="item" data-a="tab" data-v="chat">💬 Claude se baat</button>' +
+    '<button class="item" data-a="shortcut" data-v="chat">🖥️ Claude chat – desktop shortcut</button>' +
+    '<button class="item" data-a="shortcut" data-v="os">🖥️ Jinovate OS – desktop shortcut</button>' +
     '<button class="item" data-a="tab" data-v="rec">🔁 Recurring kaam</button>' +
     '<button class="item" data-a="tab" data-v="score">🏆 Score</button>' +
     '<button class="item" data-a="pinchange">🔑 PIN badlo</button>' +
@@ -800,6 +802,15 @@ document.addEventListener('click', function (ev) {
       var po = $('#po').value, pn = $('#pn').value;
       api('changePin', { old: po, pin: pn }).then(function () { SHEET = null; toast('PIN badal gaya ✓'); rerender(); }).catch(function (e) { sheetErr(e.message); });
       break; }
+    case 'shortcut': {
+      var sc = v === 'chat' ? ['Claude se baat', CHAT_URL] : ['Jinovate OS', 'https://www.jinovate.com/ops/'];
+      var body = '[InternetShortcut]\r\nURL=' + sc[1] + '\r\n';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'application/octet-stream' })); a.download = sc[0] + '.url';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      MENU = false; rerender();
+      toast('Shortcut download ho gaya – Downloads se "' + sc[0] + '" file ko Desktop par drag karo. Double-click = seedha khulega.');
+      break;
+    }
     case 'install': if (DPROMPT) { DPROMPT.prompt(); DPROMPT.userChoice.then(function () { DPROMPT = null; MENU = false; rerender(); }); } break;
     case 'ibno': ls(LS.ib, '1'); rerender(); break;
     case 'logout': if (confirmLogout()) logout(); break;
