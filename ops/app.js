@@ -132,7 +132,7 @@ function navHtml() {
 function menuHtml() {
   return '<div class="menu" data-a="menubg"><div class="mp"><div class="who"><p style="margin:0;font-size:19px;font-weight:800">' + esc(me()) + '</p><p class="rs">' + (isAdmin() ? 'Admin' : 'Team') + '</p></div>' +
     (isAdmin() ? '<button class="item" data-a="tab" data-v="dir">👔 Director view</button><button class="item" data-a="tab" data-v="eod">📝 EOD</button>' : '') +
-    '<button class="item" data-a="tab" data-v="chat">💬 Claude se baat</button>' +
+    '<a class="item" style="display:block;text-decoration:none;color:inherit" href="' + CHAT_URL + '" target="_blank" rel="noopener">💬 Claude se baat (turant jawab)</a>' +
     '<button class="item" data-a="shortcut" data-v="chat">🖥️ Claude chat – desktop shortcut</button>' +
     '<button class="item" data-a="shortcut" data-v="os">🖥️ Jinovate OS – desktop shortcut</button>' +
     '<button class="item" data-a="tab" data-v="rec">🔁 Recurring kaam</button>' +
@@ -512,13 +512,10 @@ function chatHtml() {
 }
 function chatScreen() {
   var h = header('Claude se baat', 'Turant jawab – kuch second mein');
-  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Wahan jawab kuch second mein aata hai. Neeche wali chat wahi baatein dikhati hai; yahan likha message Claude 1 ghante mein dekhta hai.</p></div>';
+  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Sawaal wahan likho – jawab kuch second mein aata hai. Neeche purani baatein dikh rahi hain.</p></div>';
   var c = myChat();
   if (!c) return h + '<div class="pad"><div class="empty">Aapke liye chat abhi chalu nahi hai – Sir ko batao.</div></div><div class="body"></div>';
   h += '<div class="pad"><div class="chatbox" id="chatbox">' + chatHtml() + '</div>';
-  h += '<div class="card"><label class="lb" for="chm">Claude ko likho</label><textarea class="in" id="chm" placeholder="Jaise: PrudentBit ka Nov GSTR-1 ka data kahan hai? / Ye kaam kaise karna hai?"></textarea><div style="height:10px"></div>' +
-    '<button class="btn" data-a="chatsend" data-id="' + esc(c.id) + '">Bhejo</button> <button class="btn ghost" data-a="chatload">↻ Naye jawab dekho</button>' +
-    '<p class="hint">Claude har ghante messages padhta hai aur yahin jawab deta hai. Koi naya kaam ho to Claude ticket bana dega. Paise, billing ya Sir ke decision wali baat Sir ko jayegi.</p></div>';
   return h + '</div><div class="body"></div>';
 }
 function eodScreen() {
