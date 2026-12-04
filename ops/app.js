@@ -108,11 +108,13 @@ function render() {
 }
 function rerender() { render.keep = true; render(); }
 
+var CHAT_URL = 'https://script.google.com/a/macros/jinovate.com/s/AKfycbwLM5TNaiRHVw6ipFmbEOSWBz3G6zBXzAgeufDm95AqPYmZTnZtqEfZ3J7SxbGf8OaH/exec';
 function header(title, sub, back) {
   return '<header class="hdr">' +
     (back ? '<button class="ib" data-a="back" aria-label="Peeche">' + svg('back') + '</button>'
           : '<button class="ib" data-a="menu" aria-label="Menu">' + svg('menu') + '</button><img class="hlogo" src="icon-192.png" alt="">') +
     '<div class="tt"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div>' +
+    (back ? '' : '<a class="chatpill" href="' + CHAT_URL + '" target="_blank" rel="noopener" aria-label="Claude se baat">💬 Claude</a>') +
     '<button class="ib" data-a="refresh" aria-label="Refresh">' + svg('refresh') + '</button></header>' +
     (navigator.onLine ? '' : '<div class="net">📵 Net nahi hai – net aate hi refresh karo</div>');
 }
@@ -506,7 +508,6 @@ function chatHtml() {
   if (!CH.l.length) return '<p class="hint" style="text-align:center">Abhi koi baat nahi hui. Neeche apna sawaal ya kaam likho.</p>';
   return CH.l.map(function (x) { var mine = x.user === me(); return '<div class="bub ' + (mine ? 'me' : 'cl') + '">' + (mine ? '' : '<b>' + esc(x.user) + '</b>') + '<div>' + linkify(x.note) + '</div><span>' + esc(nice(x.at)) + ' ' + esc(String(x.at).substring(11, 16)) + '</span></div>'; }).join('');
 }
-var CHAT_URL = 'https://script.google.com/a/macros/jinovate.com/s/AKfycbwLM5TNaiRHVw6ipFmbEOSWBz3G6zBXzAgeufDm95AqPYmZTnZtqEfZ3J7SxbGf8OaH/exec';
 function chatScreen() {
   var h = header('Claude se baat', 'Turant jawab – kuch second mein');
   h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Wahan jawab kuch second mein aata hai. Neeche wali chat wahi baatein dikhati hai; yahan likha message Claude 1 ghante mein dekhta hai.</p></div>';

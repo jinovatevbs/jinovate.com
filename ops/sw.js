@@ -1,6 +1,6 @@
 /* Jinovate OS service worker: app shell works offline, always tries network first so updates land at once. API calls (script.google.com) are never cached. */
-var C = 'jos-v8';
-var SHELL = ['./', 'index.html', 'app.css?v=7', 'app.js?v=12', 'icon-192.png', 'manifest.webmanifest'];
+var C = 'jos-v9';
+var SHELL = ['./', 'index.html', 'app.css?v=8', 'app.js?v=13', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
