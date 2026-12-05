@@ -69,6 +69,7 @@
   .it.done .st{background:#fff;color:var(--ok)}
   .it .val{font-size:13.5px;margin-top:5px;white-space:pre-wrap;word-break:break-word}
   .it .fl a{font-size:12.5px;color:var(--teal-ink);font-weight:600;word-break:break-all}
+  .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--teal-ink);word-break:break-all}
   .it .rn{font-size:12.5px;color:var(--err);font-weight:600;margin-top:5px}
   .it .tp{font-size:12.5px;color:var(--navy);margin-top:5px}
   .it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
@@ -305,7 +306,7 @@
         var dn = it.status === 'Done';
         h += '<div class="it' + (dn ? ' done' : '') + '"><div class="lb">' + esc(it.label) + '<span class="st">' + (dn ? 'Done' : 'Pending') + '</span></div>';
         if (it.type !== 'file' && it.value) h += '<div class="val">' + esc(it.value) + '</div>';
-        if (it.fileLinks && it.fileLinks.length) h += '<div class="fl">' + it.fileLinks.map(function(x){ return '&#128206; ' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>' : esc(x.name)); }).join('<br>') + '</div>';
+        if (it.fileLinks && it.fileLinks.length) h += '<div class="fl">' + it.fileLinks.map(function(x, n){ return '<div class="frow">&#128206; <span>' + esc(x.name) + '</span> <button class="btn ghost sm" data-view="' + it.key + '|' + n + '">View</button> <button class="btn ghost sm" data-dl="' + it.key + '|' + n + '">Download</button></div>'; }).join('') + '</div>';
         if (it.note) h += '<div class="rn">&#9888; Sent back: ' + esc(it.note) + '</div>';
         if (it.template) h += '<div class="tp">&#128196; Format attached: ' + esc(it.template) + '</div>';
         h += '<div class="acts">';
@@ -334,6 +335,20 @@
     api('item', Object.assign({ token: S.cur.req.token, key: key, sub: sub }, extra || {})).then(function(){ toast('Updated ✓'); openReq(S.cur.req.token); })
       .catch(function(e){ busy(btn, false); toast(e.message, true); });
   }
+  function openFile(key, idx, download, btn){
+    var win = download ? null : window.open('', '_blank');
+    if (win) win.document.write('<p style="font-family:sans-serif;padding:20px">Opening file…</p>');
+    busy(btn, true, '');
+    api('file', { token: S.cur.req.token, key: key, idx: idx, download: download }).then(function(r){
+      busy(btn, false);
+      var bin = atob(r.data), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.type || 'application/octet-stream' }));
+      if (download || !win) { var a = document.createElement('a'); a.href = url; a.download = r.name || 'file'; document.body.appendChild(a); a.click(); a.remove(); if (win) win.close(); }
+      else win.location.href = url;
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    }).catch(function(e){ busy(btn, false); if (win) win.close(); toast(e.message, true); });
+  }
   function readFile(file){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(',')[1]); }; r.onerror = function(){ rej(new Error('Could not read the file.')); }; r.readAsDataURL(file); }); }
 
   document.addEventListener('click', function(e){
@@ -343,7 +358,9 @@
     var dl = el.closest('[data-del]'); if (dl) { syncRows(); S.draft.items.splice(+dl.getAttribute('data-del'), 1); if (!S.draft.items.length) S.draft.items.push({ section: 'Documents', label: '', hint: '', type: 'file' }); return renderRows(); }
     var rj = el.closest('[data-rej]'); if (rj) { var note = prompt('What should the client fix? (shown to the client)\n\nExample: Bill is older than 2 months – please upload the latest bill.'); if (note && note.trim()) itemOp(rj.getAttribute('data-rej'), 'reject', { note: note.trim() }, rj); return; }
     var dn = el.closest('[data-done]'); if (dn) return itemOp(dn.getAttribute('data-done'), 'done', null, dn);
-    var rm = el.closest('[data-rm]'); if (rm) { if (confirm('Remove this item from the client link?')) itemOp(rm.getAttribute('data-rm'), 'remove', null, rm); return; }
+    var vw = el.closest('[data-view]') || el.closest('[data-dl]');
+    if (vw) { var dlm = vw.hasAttribute('data-dl'), p = (vw.getAttribute(dlm ? 'data-dl' : 'data-view')).split('|'); return openFile(p[0], +p[1], dlm, vw); }
+    var rm = el.closest('[data-rm]'); if (rm) { if (confirm('Hide this item from the client link? It stays saved in the sheet and backup.')) itemOp(rm.getAttribute('data-rm'), 'remove', null, rm); return; }
   });
   document.addEventListener('change', function(e){
     var k = e.target.getAttribute && e.target.getAttribute('data-tplup'); if (!k || !e.target.files.length) return;
