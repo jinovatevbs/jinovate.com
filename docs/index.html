@@ -96,6 +96,9 @@
   .spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
   .empty{font-size:14px;color:var(--muted);padding:6px 2px}
+  .rnote{font-size:12.5px;color:var(--err);background:#FDECEA;border:1px solid #F5C6C2;border-radius:6px;padding:6px 9px;margin-top:7px;font-weight:600;line-height:1.45}
+  .tpl{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--teal-ink);background:var(--teal-soft);border:1px solid var(--teal);border-radius:6px;padding:6px 10px;cursor:pointer}
+  .tpl:disabled{opacity:.6;cursor:wait}
 
   .side .card{padding:20px}
   .side h4{font-family:var(--display);font-weight:400;font-size:23px;color:var(--navy);margin:0 0 10px}
@@ -173,6 +176,7 @@
         <li>For details, type and tap <b>Save</b>.</li>
         <li>Saved items turn green. Pending ones stay yellow.</li>
         <li>Wrong file? Tap <b>Replace</b> and upload again.</li>
+        <li>If a <b>format</b> is attached, download it, sign it and upload the signed copy.</li>
       </ol>
     </div>
     <div class="card dark">
@@ -256,6 +260,8 @@
     h += '<div class="ic">' + (done ? '&#10003;' : '!') + '</div><div class="tx">';
     h += '<div class="lb">' + esc(it.label) + '<span class="st">' + (done ? 'Done' : 'Pending') + '</span></div>';
     if (it.hint) h += '<div class="hint">' + esc(it.hint) + '</div>';
+    if (it.note) h += '<div class="rnote">&#9888; ' + esc(it.note) + '</div>';
+    if (it.template) h += '<button class="tpl" data-tpl="' + it.key + '">&#11015; Download format: ' + esc(it.template) + '</button><div class="hint">Download, fill and sign it, then upload the signed copy here.</div>';
     if (it.type === 'file') {
       if (it.files && it.files.length) h += '<div class="fl">&#128206; ' + it.files.map(esc).join(', ') + '</div>';
       h += '<div class="err" hidden></div></div>';
@@ -338,6 +344,19 @@
       .catch(function(err){ render(); rowErr(k, err && err.message && err.message !== 'net' && err.message !== 'Failed to fetch' ? err.message : 'Upload failed – check your internet and try again.'); toast('Not saved', true); });
   }
 
+  function downloadTpl(btn){
+    var k = btn.getAttribute('data-tpl'), label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Downloading…';
+    api('POST', { t: token, action:'template', key:k }).then(function(r){
+      if (!r || !r.ok) throw new Error((r && r.error) || 'Could not download.');
+      var bin = atob(r.data), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.type || 'application/octet-stream' }));
+      var a = document.createElement('a'); a.href = url; a.download = r.name || 'format'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      btn.disabled = false; btn.innerHTML = label;
+    }).catch(function(err){ btn.disabled = false; btn.innerHTML = label; toast(err.message || 'Could not download', true); });
+  }
+
   function saveText(k){
     var inp = document.querySelector('[data-k="' + k + '"]'), btn = document.querySelector('[data-s="' + k + '"]');
     var v = inp.value.trim(); rowErr(k, '');
@@ -360,6 +379,7 @@
   document.addEventListener('click', function(e){
     var s = e.target.closest && e.target.closest('[data-s]'); if (s && !s.disabled) return saveText(s.getAttribute('data-s'));
     var f = e.target.closest && e.target.closest('[data-f]'); if (f) { S.filter = f.getAttribute('data-f'); render(); }
+    var tp = e.target.closest && e.target.closest('[data-tpl]'); if (tp) downloadTpl(tp);
   });
   window.addEventListener('beforeunload', function(e){
     var dirty = Array.prototype.some.call(document.querySelectorAll('.save'), function(b){ return !b.disabled && b.textContent === 'Save'; });
