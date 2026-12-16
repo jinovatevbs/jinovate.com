@@ -114,7 +114,7 @@ function header(title, sub, back) {
     (back ? '<button class="ib" data-a="back" aria-label="Peeche">' + svg('back') + '</button>'
           : '<button class="ib" data-a="menu" aria-label="Menu">' + svg('menu') + '</button><img class="hlogo" src="icon-192.png" alt="">') +
     '<div class="tt"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div>' +
-    (back ? '' : '<a class="chatpill" href="' + CHAT_URL + '" target="_blank" rel="noopener" aria-label="Claude se baat">💬 Claude</a>') +
+    (back ? '' : '<a class="chatpill" href="' + CHAT_URL + '" target="_blank" rel="noopener noreferrer" aria-label="Claude se baat">💬 Claude</a>') +
     '<button class="ib" data-a="refresh" aria-label="Refresh">' + svg('refresh') + '</button></header>' +
     (navigator.onLine ? '' : '<div class="net">📵 Net nahi hai – net aate hi refresh karo</div>');
 }
@@ -132,7 +132,7 @@ function navHtml() {
 function menuHtml() {
   return '<div class="menu" data-a="menubg"><div class="mp"><div class="who"><p style="margin:0;font-size:19px;font-weight:800">' + esc(me()) + '</p><p class="rs">' + (isAdmin() ? 'Admin' : 'Team') + '</p></div>' +
     (isAdmin() ? '<button class="item" data-a="tab" data-v="dir">👔 Director view</button><button class="item" data-a="tab" data-v="eod">📝 EOD</button>' : '') +
-    '<a class="item" style="display:block;text-decoration:none;color:inherit" href="' + CHAT_URL + '" target="_blank" rel="noopener">💬 Claude se baat (turant jawab)</a>' +
+    '<a class="item" style="display:block;text-decoration:none;color:inherit" href="' + CHAT_URL + '" target="_blank" rel="noopener noreferrer">💬 Claude se baat (turant jawab)</a>' +
     '<button class="item" data-a="shortcut" data-v="chat">🖥️ Claude chat – desktop shortcut</button>' +
     '<button class="item" data-a="shortcut" data-v="os">🖥️ Jinovate OS – desktop shortcut</button>' +
     '<button class="item" data-a="tab" data-v="rec">🔁 Recurring kaam</button>' +
@@ -512,7 +512,7 @@ function chatHtml() {
 }
 function chatScreen() {
   var h = header('Claude se baat', 'Turant jawab – kuch second mein');
-  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Sawaal wahan likho – jawab kuch second mein aata hai. Neeche purani baatein dikh rahi hain.</p></div>';
+  h += '<div class="pad"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+CHAT_URL+'" target="_blank" rel="noopener noreferrer">⚡ Claude se turant baat karo (naya page)</a><p class="hint">Sawaal wahan likho – jawab kuch second mein aata hai. Neeche purani baatein dikh rahi hain.</p></div>';
   var c = myChat();
   if (!c) return h + '<div class="pad"><div class="empty">Aapke liye chat abhi chalu nahi hai – Sir ko batao.</div></div><div class="body"></div>';
   h += '<div class="pad"><div class="chatbox" id="chatbox">' + chatHtml() + '</div>';

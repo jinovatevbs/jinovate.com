@@ -291,9 +291,9 @@
     var wa = 'https://wa.me/' + (q.phone ? '91' + q.phone : '') + '?text=' + encodeURIComponent(waText(q));
     var h = '<h1>' + esc(q.ticket) + ' · ' + esc(q.client) + '</h1><p class="sub">' + esc(q.title) + ' · <span class="pill ' + cls + '">' + esc(q.status) + '</span> · <b>' + done + ' of ' + items.length + '</b> done' + (q.by ? ' · created by ' + esc(q.by) : '') + '</p>';
     h += '<div class="card"><label>Client link</label><div class="linkbox"><span style="flex:1">' + esc(link) + '</span><button class="btn sm ghost" id="cp">Copy</button></div>' +
-      '<div class="row" style="margin-top:10px"><a class="btn wa sm" href="' + esc(wa) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' +
-      '<a class="btn ghost sm" href="' + esc(link) + '" target="_blank" rel="noopener">Open client page</a>' +
-      '<a class="btn ghost sm" href="' + esc(q.folder) + '" target="_blank" rel="noopener">Drive folder</a></div>' +
+      '<div class="row" style="margin-top:10px"><a class="btn wa sm" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>' +
+      '<a class="btn ghost sm" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open client page</a>' +
+      '<a class="btn ghost sm" href="' + esc(q.folder) + '" target="_blank" rel="noopener noreferrer">Drive folder</a></div>' +
       '<div class="row" style="margin-top:12px"><label style="margin:0">Link status</label><select id="stat" style="width:auto">' +
       ['Awaiting advance', 'Active', 'Closed'].map(function(s){ return '<option' + (s === q.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
       '<span class="hint" style="margin:0">Set <b>Active</b> once the advance is received.</span></div></div>';
