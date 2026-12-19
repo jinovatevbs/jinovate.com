@@ -109,7 +109,7 @@ details summary{cursor:pointer;font-weight:600}
 <div id="work" hidden>
   <div class="card">
     <div class="row2">
-      <div><label for="no">बिल नं. (सिर्फ़ नंबर, साल अपने आप जुड़ेगा)</label><input id="no" inputmode="numeric" placeholder="जैसे 12"></div>
+      <div><label for="no">बिल नं. (पिछले बिल के आगे का अपने आप आता है; साल भी अपने आप जुड़ेगा)</label><input id="no" inputmode="numeric" placeholder="जैसे 12"></div>
       <div><label for="dt">दिनांक</label><input id="dt" type="date"></div>
     </div>
     <div class="recent" id="recent"></div>
@@ -181,8 +181,8 @@ details summary{cursor:pointer;font-weight:600}
 "use strict";
 const TERMS="E.& O.E.\n1. Goods once sold will not be taken back.\n2. Interest @ 18% p.a. will be charged if the payment is not made with in the stipulated time.\n3. Subject to 'Nawa' Jurisdiction only.";
 const DEFAULTS = {
-  jnu:{id:"jnu",name:"JINENDRA NAMAK UDYOG",a1:"JABDINAGAR, NAWA CITY",a2:"DIDWANA-KUCHAMAN, RAJASTHAN, 341509",pan:"",tel:"",email:"",bank:"",terms:TERMS,sig:"",trans:false,ready:false},
-  snu:{id:"snu",name:"SUPARSHVANATH NAMAK UDYOG",a1:"MOHANPURA, NAWA CITY",a2:"DIDWANA-KUCHAMAN, RAJASTHAN, 341509",pan:"",tel:"",email:"",bank:"",terms:TERMS,sig:"",trans:true,ready:false},
+  jnu:{id:"jnu",last:{"2026-27":11},name:"JINENDRA NAMAK UDYOG",a1:"JABDINAGAR, NAWA CITY",a2:"DIDWANA-KUCHAMAN, RAJASTHAN, 341509",pan:"",tel:"",email:"",bank:"",terms:TERMS,sig:"",trans:false,ready:false},
+  snu:{id:"snu",last:{"2026-27":7},name:"SUPARSHVANATH NAMAK UDYOG",a1:"MOHANPURA, NAWA CITY",a2:"DIDWANA-KUCHAMAN, RAJASTHAN, 341509",pan:"",tel:"",email:"",bank:"",terms:TERMS,sig:"",trans:true,ready:false},
   skj:{id:"skj",name:"SURENDRA KUMAR JAIN",a1:"NAWA CITY",a2:"DIDWANA-KUCHAMAN, RAJASTHAN, 341509",pan:"",tel:"",email:"",bank:"",terms:TERMS,sig:"",trans:false,ready:false}
 };
 const ORDER=["jnu","snu","skj"];
@@ -326,7 +326,7 @@ function draw(){
 const K="jinvh.";
 const lget=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d;}catch(e){return d;}};
 const lset=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true;}catch(e){return false;}};
-function nextNo(){const y=fy(S.dt||today()),n=recent.filter(b=>fy(b.date)===y).map(b=>parseInt(b.no,10)).filter(isFinite);return n.length?String(Math.max(...n)+1):"";}
+function nextNo(){const y=fy(S.dt||today()),n=recent.filter(b=>fy(b.date)===y).map(b=>parseInt(b.no,10)).filter(isFinite);const sd=(F[S.firm]&&F[S.firm].last&&F[S.firm].last[y])||0;return String(Math.max(sd,...n,0)+1);}
 const pays=()=>lget("pays_"+S.firm,[]);
 function renderReg(){
   const bills=lget("bills_"+S.firm,[]).slice().sort((a,b)=>(parseInt(b.no,10)||0)-(parseInt(a.no,10)||0)),P=pays();
@@ -479,7 +479,7 @@ function gateOpen(){return new Promise(ok=>{
 // ---- start ----
 addEventListener("resize",()=>draw());
 gateOpen().then(function(){
-  const saved=lget("firms2",{});Object.keys(saved).forEach(id=>{if(F[id])Object.assign(F[id],saved[id]);});applyPack();drawFirms();
+  const saved=lget("firms2",{});Object.keys(saved).forEach(id=>{if(F[id]){const l=F[id].last;Object.assign(F[id],saved[id]);F[id].last=l;}});applyPack();drawFirms();
   say("dbmsg","");const c=cfg();$("s_url").value=c.url||"";$("s_key").value=c.key||"";syncStatus();renderParties();flush();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 });
