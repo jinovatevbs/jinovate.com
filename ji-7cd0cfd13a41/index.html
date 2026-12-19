@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jinovate Invoices Helper</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8a1c1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoices Helper">
+<style>
+@font-face{font-family:"Noto Sans Devanagari";font-weight:400;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:400;font-display:swap;src:url(fonts/noto-sans-devanagari-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:600;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:600;font-display:swap;src:url(fonts/noto-sans-devanagari-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:700;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-700-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:700;font-display:swap;src:url(fonts/noto-sans-devanagari-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+20AC,U+2122,U+2212,U+2215}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--mut:#6b6a66;--line:#ddd8cc;--acc:#8a1c1c;--acc2:#f3e3e3;--ok:#1f6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--ink:#ecebe6;--mut:#a3a199;--line:#3a3935;--acc:#e08a8a;--acc2:#3a2323;--ok:#6fcf97}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Devanagari",system-ui,sans-serif;padding:14px 14px 90px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.firms{display:grid;gap:8px}
+.firm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%}
+.firm.on{border-color:var(--acc);background:var(--acc2)}
+.firm b{display:block;font-size:17px}.firm small{color:var(--mut)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#f2e2b8;color:#5b4300;white-space:nowrap}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+textarea{min-height:64px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.item{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.calc{font-size:14px;background:var(--acc2);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.7}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;cursor:pointer}
+.btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;z-index:5}
+.bar .btn{flex:1}
+.msg{font-size:13px;margin:8px 0;color:var(--mut)}.msg.ok{color:var(--ok)}.msg.bad{color:#c0392b}
+.tot{font-size:20px;font-weight:700;text-align:right;margin-top:8px}
+details summary{cursor:pointer;font-weight:600}
+.recent{font-size:13px;color:var(--mut)}
+.pvwrap{overflow-x:auto;background:#cfcfcf;border-radius:10px;padding:8px}
+/* the bill: fixed size, always light, same look on every device */
+.rg{border-top:1px solid var(--line);padding:10px 0}
+.rg .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rg .p{font-size:13px;color:var(--mut)}
+.rg .bal{font-weight:700}.rg .bal.z{color:var(--ok)}
+.rg .rc{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.rg details{margin-top:6px}.rg summary{font-weight:600;font-size:13px}
+.rg .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#bill{width:560px;height:792px;background:#fff;color:#111;padding:8px;font-family:"Noto Sans Devanagari",sans-serif}
+#bill .o{border:3px solid #111;height:100%;padding:3px}
+#bill .i{border:1px solid #111;height:100%;display:flex;flex-direction:column}
+#bill .hd{position:relative;padding:4px 10px 0;text-align:center}
+#bill .t1{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:600}
+#bill .t1 .r{text-align:right;line-height:1.15}
+#bill .logo{position:absolute;left:12px;top:26px;width:50px;height:100px;object-fit:contain}
+#bill .nm{font-size:38px;font-weight:700;letter-spacing:2px;line-height:1.15;margin-top:-2px}
+#bill .tg{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#bill .ad{font-size:14px;margin-top:2px}
+#bill .nd{display:flex;justify-content:space-between;align-items:flex-end;padding:8px 12px 0;font-size:15px}
+#bill .dots{border-bottom:2px dotted #111;display:inline-block;min-width:120px;text-align:center;font-weight:700}
+#bill .ms{margin:8px 10px 6px;font-size:16px;border-bottom:1px solid #111;padding-bottom:1px;min-height:26px}
+#bill .ms b{font-size:17px}
+#bill .tbl{flex:1;display:flex;flex-direction:column;border-top:1.5px solid #111;border-bottom:1.5px solid #111;min-height:0}
+#bill .r5{display:grid;grid-template-columns:42% 20% 11% 20% 7%}
+#bill .r5>div{border-left:1px solid #111;padding:2px 6px;font-size:14px}
+#bill .r5>div:first-child{border-left:0}
+#bill .th{border-bottom:1.5px solid #111}
+#bill .th>div{font-weight:700;text-align:center;font-size:15px;line-height:1.1;padding:4px 2px}
+#bill .th small{font-size:10px;font-weight:600;display:block}
+#bill .fill{flex:1}
+#bill .it>div{padding-bottom:6px}
+#bill .ln{line-height:1.45}
+#bill .rt{text-align:right}
+#bill .yg{border-top:1.5px solid #111;font-weight:700;font-size:16px}
+#bill .yg .lab{grid-column:1/4;text-align:right;border-left:0;padding-right:12px}
+#bill .yg>div{padding-top:3px;padding-bottom:3px}
+#bill .wd{padding:4px 12px;font-size:13px;font-weight:600;border-top:1px solid #111}
+#bill .pn{font-size:12.5px;font-weight:600;margin-top:1px}
+#bill .bk{font-size:11.5px;line-height:1.4;margin-top:4px;border-top:1px solid #111;padding-top:3px}
+#bill .nw{white-space:nowrap}
+#bill .ft{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 10px 8px;font-size:12.5px;gap:8px}
+#bill .ft .sg{text-align:center;font-size:14px;font-weight:600;min-width:200px}
+#bill .ft .sg img{max-width:170px;max-height:56px;display:block;margin:0 auto 2px}
+#bill .ft .mn{font-weight:600;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="gate" style="position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:340px;width:100%;text-align:center"><b style="font-size:18px">Jinovate Invoices Helper</b><div class="msg">पिन डालो</div><input id="pin" type="password" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:6px"><button class="btn" id="pinGo" type="button" style="margin-top:10px;width:100%">खोलो</button><div class="msg" id="pinmsg"></div></div></div>
+<h1>Jinovate Invoices Helper</h1>
+<p class="sub">सेल बिल: फर्म चुनो, डिटेल भरो, साइन के साथ PDF बनाओ।</p>
+
+<div class="card">
+  <div class="firms" id="firms"></div>
+  <div class="msg" id="dbmsg"></div>
+</div>
+
+<div id="work" hidden>
+  <div class="card">
+    <div class="row2">
+      <div><label for="no">बिल नं.</label><input id="no" inputmode="numeric" placeholder="जैसे 9"></div>
+      <div><label for="dt">दिनांक</label><input id="dt" type="date"></div>
+    </div>
+    <div class="recent" id="recent"></div>
+    <label for="party">मैसर्स (पार्टी का नाम) <span id="pnew" class="badge" hidden>नई पार्टी</span></label><input id="party" list="plist" autocomplete="off" placeholder="नाम लिखो, पुरानी पार्टी लिस्ट से चुनो">
+    <datalist id="plist"></datalist>
+    <label for="paddr">पार्टी का पता (एक बार भरो, अगली बार अपने आप आएगा)</label><input id="paddr" placeholder="जैसे नावां सिटी">
+  </div>
+
+  <div class="card">
+    <b>माल का विवरण</b>
+    <div id="items"></div>
+    <button class="btn alt sm" id="addItem" type="button">+ एक लाइन और</button>
+    <div class="tot" id="tot"></div>
+  </div>
+
+  <div class="card">
+    <b>बिल का पूर्वावलोकन</b>
+    <div class="pvwrap"><div id="scaler"><div id="bill"></div></div></div>
+  </div>
+
+  <div class="card" id="regcard">
+    <b>इस फर्म के बिल और पेमेंट</b>
+    <div class="msg" id="regsum"></div>
+    <div id="reg"></div>
+  </div>
+
+  <details class="card" id="fd">
+    <summary>फर्म की डिटेल बदलो (लेटरहेड, साइन)</summary>
+    <label for="f_name">फर्म का नाम</label><input id="f_name">
+    <label for="f_top">ऊपर की पंक्ति (जैसे श्री महावीराय नमः)</label><input id="f_top">
+    <label for="f_tag">काम की लाइन (जैसे नमक उत्पादक एवम् सप्लायर्स)</label><input id="f_tag">
+    <label for="f_addr">पता</label><input id="f_addr">
+    <div class="row2">
+      <div><label for="f_std">फोन / STD (बाएँ ऊपर)</label><input id="f_std"></div>
+      <div><label for="f_ph">फोन (दाएँ ऊपर)</label><input id="f_ph"></div>
+    </div>
+    <label for="f_mob">मोबाइल (नीचे)</label><input id="f_mob">
+    <label for="f_pan">PAN (बिल के ऊपर छपेगा)</label><input id="f_pan" placeholder="जैसे ABCDE1234F">
+    <label for="f_bank">बैंक डिटेल (बिल के नीचे छपेगी, हर लाइन अलग)</label><textarea id="f_bank" placeholder="Bank: ...&#10;A/c No.: ...&#10;IFSC: ..."></textarea>
+    <label for="f_terms">शर्तें (हर लाइन अलग)</label><textarea id="f_terms"></textarea>
+    <label for="f_logo">लोगो की फोटो (ऊपर बाएँ)</label>
+    <input id="f_logo" type="file" accept="image/*">
+    <label for="f_sig">साइन की फोटो (सफेद पेपर पर साइन, सीधी फोटो)</label>
+    <input id="f_sig" type="file" accept="image/*">
+    <div class="msg" id="sigmsg"></div>
+    <button class="btn alt sm" id="rmLogo" type="button">लोगो हटाओ</button>
+    <button class="btn sm" id="saveFirm" type="button">फर्म की डिटेल सेव करो</button>
+    <button class="btn alt sm" id="rmSig" type="button">साइन हटाओ</button>
+    <div class="msg" id="firmmsg"></div>
+  </details>
+  <div class="msg" id="status"></div>
+  <details class="card" id="syncd">
+    <summary>Drive रिकॉर्ड (ऑटो बैकअप)</summary>
+    <div class="msg" id="syncinfo"></div>
+    <label for="s_url">Drive लिंक (एक बार सेट होगा)</label><input id="s_url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="s_key">गुप्त कोड</label><input id="s_key" autocomplete="off">
+    <button class="btn sm" id="saveSync" type="button">सेव करो</button>
+    <button class="btn alt sm" id="runSync" type="button">अभी भेजो</button>
+    <button class="btn alt sm" id="expAll" type="button">सारा रिकॉर्ड फाइल में उतारो</button>
+  </details>
+</div>
+
+<div class="bar noprint" id="bar" hidden>
+  <button class="btn alt" id="btnPrev" type="button">पूर्वावलोकन</button>
+  <button class="btn" id="btnPdf" type="button">PDF बनाओ और सेव करो</button>
+</div>
+
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+const DEFAULTS = {
+  jnu:{id:"jnu",name:"जिनेन्द्र नमक उद्योग",top:"।। श्री महावीराय नमः ।।",tag:"नमक उत्पादक एवम् सप्लायर्स",terms:"१. भूल चुक लेनी देनी ।\n२. समस्त विवादों का न्याय क्षेत्र नावां होगा ।",sig:"",logo:"logo-jnu.png",pan:"",bank:"",addr:"जाबदीनगर, (नावां सिटी) - 341509 जिला-नागौर (राज.)",std:"STD 01586-262286",ph:"262854",mob:"M.N. 9414869559",ready:true},
+  snu:{id:"snu",name:"सुपार्श्वनाथ नमक उद्योग",top:"।। श्री महावीराय नमः ।।",tag:"नमक उत्पादक एवम् सप्लायर्स",terms:"१. भूल चुक लेनी देनी ।\n२. समस्त विवादों का न्याय क्षेत्र नावां होगा ।",sig:"",logo:"logo-jnu.png",pan:"",bank:"",addr:"नावां सिटी - 341509 जिला-नागौर (राज.)",std:"",ph:"",mob:"",ready:false},
+  skj:{id:"skj",name:"सुरेन्द्र कुमार जैन",top:"।। श्री महावीराय नमः ।।",tag:"नमक उत्पादक एवम् सप्लायर्स",terms:"१. भूल चुक लेनी देनी ।\n२. समस्त विवादों का न्याय क्षेत्र नावां होगा ।",sig:"",logo:"logo-jnu.png",pan:"",bank:"",addr:"नावां सिटी - 341509 जिला-नागौर (राज.)",std:"",ph:"",mob:"",ready:false}
+};
+const ORDER=["jnu","snu","skj"];
+const F=JSON.parse(JSON.stringify(DEFAULTS));
+let cur=null, recent=[];
+const newItem=()=>({gede:"",d:"लूज नमक",from:"",to:"",gw:"",pct:"2",rate:""});
+const S={firm:null,no:"",dt:"",party:"",paddr:"",items:[newItem()]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,""));return isFinite(n)?n:0;};
+const f2=c=>(c/100).toFixed(2);                       // cents -> "1274.39"
+const inr=n=>n.toLocaleString("en-IN");
+const money=n=>n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());};
+const dmy=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"-"+m+"-"+y.slice(2);};
+const say=(id,t,cls)=>{const e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"");};
+
+// ---- the calculation (Sir's rules) ----
+// kam = gross x pct%, rounded UP to 2 decimals; net = gross - kam; amount = net x rate, rounded UP to a whole rupee
+function calc(it){
+  const gc=Math.round(num(it.gw)*100);
+  const kc=Math.ceil(gc*num(it.pct)/100-1e-9);
+  const nc=gc-kc;
+  const amt=Math.ceil(nc*num(it.rate)/100-1e-6);
+  return {gc,kc,nc,amt:amt>0?amt:0};
+}
+const total=()=>S.items.reduce((s,it)=>s+calc(it).amt,0);
+
+// ---- amount in English words (Indian system) ----
+const W1=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],W10=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+function w99(n){return n<20?W1[n]:W10[Math.floor(n/10)]+(n%10?" "+W1[n%10]:"");}
+function w999(n){const h=Math.floor(n/100),r=n%100;return (h?W1[h]+" Hundred"+(r?" ":""):"")+(r?w99(r):"");}
+function words(n){
+  if(!n)return"Zero";const p=[];
+  const cr=Math.floor(n/1e7);n%=1e7;const la=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+  if(cr)p.push(w999(cr)+" Crore");if(la)p.push(w99(la)+" Lakh");if(th)p.push(w99(th)+" Thousand");if(n)p.push(w999(n));
+  return p.join(" ");
+}
+
+// ---- firm list ----
+function drawFirms(){
+  $("firms").innerHTML=ORDER.map(id=>{const f=F[id];
+    return `<button type="button" class="firm${S.firm===id?" on":""}" data-id="${id}"><span><b>${esc(f.name)}</b><small>${esc(f.addr||"पता भरना बाकी")}</small></span>${f.ready||f.tag?"":'<span class="badge">लेटरहेड अधूरा</span>'}</button>`;}).join("");
+  $("firms").querySelectorAll(".firm").forEach(b=>b.onclick=()=>pickFirm(b.dataset.id));
+}
+async function pickFirm(id){
+  S.firm=id;cur=F[id];drawFirms();$("work").hidden=false;$("bar").hidden=false;
+  fillFirmForm();loadRecent();S.no=nextNo();if(!S.dt)S.dt=today();
+  syncForm();draw();
+}
+function fillFirmForm(){
+  const f=cur;$("f_name").value=f.name;$("f_top").value=f.top;$("f_tag").value=f.tag;$("f_addr").value=f.addr;
+  $("f_std").value=f.std;$("f_ph").value=f.ph;$("f_mob").value=f.mob;$("f_terms").value=f.terms;$("f_pan").value=f.pan||"";$("f_bank").value=f.bank||"";
+  say("sigmsg",f.sig?"साइन लगा हुआ है।":"साइन अभी नहीं है। बिल पर साइन की जगह खाली रहेगी।",f.sig?"ok":"");
+  $("fd").open=!(f.ready||f.tag);
+}
+function readFirmForm(){
+  const f=cur;f.name=$("f_name").value.trim();f.top=$("f_top").value.trim();f.tag=$("f_tag").value.trim();f.addr=$("f_addr").value.trim();
+  f.std=$("f_std").value.trim();f.ph=$("f_ph").value.trim();f.mob=$("f_mob").value.trim();f.terms=$("f_terms").value;f.pan=$("f_pan").value.trim().toUpperCase();f.bank=$("f_bank").value;
+}
+
+// ---- bill form ----
+function syncForm(){$("no").value=S.no;$("dt").value=S.dt;$("party").value=S.party;$("paddr").value=S.paddr;$("pnew").hidden=true;drawItems();}
+function itemCalcText(it){
+  const c=calc(it); if(!c.gc) return "कुल वजन भरो, कटौती और शुद्ध वजन अपने आप बनेगा।";
+  return `कटौती ${esc(it.pct)}% = ${f2(c.kc)} → शुद्ध वजन <b>${f2(c.nc)}</b> Q.${c.amt?` &nbsp;·&nbsp; रकम <b>₹ ${inr(c.amt)}</b>`:""}`;
+}
+function drawItems(){
+  $("items").innerHTML=S.items.map((it,i)=>`
+   <div class="item" data-i="${i}">
+     <div class="row2">
+       <div><label>गेड़े (कितनी गाड़ी/खेप)</label><input data-k="gede" inputmode="numeric" value="${esc(it.gede)}"></div>
+       <div><label>माल</label><input data-k="d" value="${esc(it.d)}"></div>
+     </div>
+     <div class="row2">
+       <div><label>कब से (पहली तारीख)</label><input data-k="from" type="date" value="${esc(it.from)}"></div>
+       <div><label>कब तक (आखिरी तारीख)</label><input data-k="to" type="date" value="${esc(it.to)}"></div>
+     </div>
+     <div class="row3">
+       <div><label>कुल वजन (Q.)</label><input data-k="gw" inputmode="decimal" value="${esc(it.gw)}"></div>
+       <div><label>कटौती %</label><input data-k="pct" inputmode="decimal" value="${esc(it.pct)}"></div>
+       <div><label>दर</label><input data-k="rate" inputmode="decimal" value="${esc(it.rate)}"></div>
+     </div>
+     <div class="calc" data-calc>${itemCalcText(it)}</div>
+     ${S.items.length>1?'<button class="btn alt sm" type="button" data-rm="'+i+'" style="margin-top:8px">यह लाइन हटाओ</button>':""}
+   </div>`).join("");
+  $("items").querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{
+    const box=inp.closest(".item"),it=S.items[+box.dataset.i];it[inp.dataset.k]=inp.value;
+    box.querySelector("[data-calc]").innerHTML=itemCalcText(it);draw();
+  }));
+  $("items").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.items.splice(+b.dataset.rm,1);drawItems();draw();});
+}
+
+function draw(){
+  const f=cur;if(!f)return;
+  const t=total();$("tot").textContent="कुल रकम: ₹ "+inr(t);
+  const rows=S.items.map(it=>{
+    const c=calc(it),has=c.gc>0;
+    const l1=(it.gede?esc(it.gede)+" गेड़े ":"")+esc(it.d);
+    const l2=(it.from||it.to)?`दि. ${esc(dmy(it.from))}${it.to?" से "+esc(dmy(it.to))+" तक":""}`:"";
+    const lines=[`<div class="ln">${l1}</div>`];
+    if(l2)lines.push(`<div class="ln">${l2}</div>`);
+    if(has&&c.kc>0){lines.push(`<div class="ln" style="padding-left:14px">${f2(c.gc)} Q.</div>`,`<div class="ln" style="padding-left:6px">– ${num(it.pct)}% &nbsp;${f2(c.kc)}</div>`,`<div class="ln" style="padding-left:14px;border-top:1px solid #111;width:110px">${f2(c.nc)} Q.</div>`);}
+    else if(has)lines.push(`<div class="ln" style="padding-left:14px">${f2(c.gc)} Q.</div>`);
+    return `<div class="r5 it"><div>${lines.join("")}</div><div class="rt nw">${has?f2(c.nc)+" Q.":""}</div><div class="rt">${num(it.rate)?esc(it.rate)+"/-":""}</div><div class="rt">${c.amt?inr(c.amt):""}</div><div class="rt">${c.amt?"00":""}</div></div>`;
+  }).join("");
+  const terms=f.terms.split("\n").filter(Boolean).map(esc).join("<br>");
+  $("bill").innerHTML=`<div class="o"><div class="i">
+   <div class="hd">
+     <div class="t1"><span style="flex:1;text-align:center;padding-left:60px">${esc(f.top)}</span><span class="r">${esc(f.std)}<br>${esc(f.ph)}</span></div>
+     ${f.logo?`<img class="logo" src="${esc(f.logo)}" alt="">`:""}
+     <div class="nm">${esc(f.name)}</div>${f.tag?`<div class="tg">${esc(f.tag)}</div>`:""}${f.addr?`<div class="ad">${esc(f.addr)}</div>`:""}${f.pan?`<div class="pn">PAN: ${esc(f.pan)}</div>`:""}
+   </div>
+   <div class="nd"><span>बिल नं० <b style="font-size:19px;margin-left:6px">${esc(S.no)}</b></span><span>दिनांक <span class="dots">${esc(dmy(S.dt))}</span></span></div>
+   <div class="ms"><b>मैसर्स</b> <b style="font-weight:600">${esc(S.party)}${S.paddr?", "+esc(S.paddr):""}</b></div>
+   <div class="tbl">
+     <div class="r5 th"><div>विवरण</div><div>वजन</div><div>दर</div><div>रकम<small>रुपये</small></div><div><small style="margin-top:12px">पैसे</small></div></div>
+     ${rows}
+     <div class="r5 fill"><div></div><div></div><div></div><div></div><div></div></div>
+     <div class="r5 yg"><div class="lab">योग</div><div class="rt">${t?inr(t):""}</div><div class="rt">${t?"00":""}</div></div>
+     ${t?`<div class="wd">Rupees ${words(t)} Only</div>`:""}
+   </div>
+   <div class="ft"><div style="line-height:1.5">${terms}<div class="mn">${esc(f.mob)}</div>${f.bank?`<div class="bk">${f.bank.split("\n").filter(Boolean).map(esc).join("<br>")}</div>`:""}</div>
+   <div class="sg">${f.sig?`<img src="${f.sig}" alt="">`:`<div style="height:50px"></div>`}वास्ते – ${esc(f.name)}</div></div>
+  </div></div>`;
+  const w=Math.min(1,(document.querySelector(".pvwrap").clientWidth-16)/560);
+  $("scaler").style.cssText=`width:${560*w}px;height:${792*w}px`;
+  $("bill").style.transformOrigin="0 0";$("bill").style.transform=`scale(${w})`;
+}
+
+// ---- storage (this phone/computer only) ----
+const K="jinvh.";
+const lget=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const lset=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true;}catch(e){return false;}};
+function nextNo(){const n=recent.map(b=>parseInt(b.no,10)).filter(isFinite);return n.length?String(Math.max(...n)+1):"";}
+const pays=()=>lget("pays_"+S.firm,[]);
+function renderReg(){
+  const bills=lget("bills_"+S.firm,[]).slice().sort((a,b)=>(parseInt(b.no,10)||0)-(parseInt(a.no,10)||0)),P=pays();
+  const rec=n=>P.filter(p=>String(p.bill)===String(n)).reduce((s,p)=>s+num(p.amt),0);
+  const tb=bills.reduce((s,b)=>s+(b.total||0),0),tr=bills.reduce((s,b)=>s+rec(b.no),0);
+  $("regsum").textContent=bills.length?`कुल ${bills.length} बिल · बिल ₹ ${inr(tb)} · पेमेंट आया ₹ ${inr(tr)} · बाकी ₹ ${inr(tb-tr)}`:"अभी कोई बिल नहीं बना।";
+  $("reg").innerHTML=bills.map(b=>{
+    const r=rec(b.no),bal=(b.total||0)-r,mine=P.filter(p=>String(p.bill)===String(b.no));
+    return `<div class="rg" data-no="${esc(b.no)}">
+      <div class="h"><b>#${esc(b.no)} · ${esc(dmy(b.date))}</b><span>₹ ${inr(b.total||0)}</span></div>
+      <div>${esc(b.party)}</div>
+      <div class="p">आया ₹ ${inr(r)} · <span class="bal${bal<=0?" z":""}">बाकी ₹ ${inr(bal)}</span></div>
+      ${mine.map(p=>`<div class="rc"><span>${esc(dmy(p.date))} · ₹ ${inr(num(p.amt))} · ${esc(p.mode)}${p.note?" · "+esc(p.note):""}</span><button class="btn alt sm" type="button" data-delp="${esc(p.id)}">हटाओ</button></div>`).join("")}
+      <div class="acts"><button class="btn alt sm" type="button" data-open="${esc(b.no)}">खोलो / दोबारा PDF</button><button class="btn alt sm" type="button" data-delb="${esc(b.no)}">बिल हटाओ</button></div>
+      <details><summary>+ पेमेंट रिसिप्ट डालो</summary>
+        <div class="row3"><div><label>तारीख</label><input data-p="date" type="date" value="${today()}"></div><div><label>रकम</label><input data-p="amt" inputmode="decimal"></div><div><label>कैसे आया</label><select data-p="mode"><option>Cash</option><option>Online</option><option>Cheque</option></select></div></div>
+        <label>नोट (चेक नं. / UTR, चाहो तो)</label><input data-p="note">
+        <button class="btn sm" type="button" data-addp="${esc(b.no)}" style="margin-top:8px">पेमेंट सेव करो</button>
+      </details></div>`;}).join("");
+  $("reg").querySelectorAll("[data-addp]").forEach(btn=>btn.onclick=()=>{
+    const box=btn.closest(".rg"),g=k=>box.querySelector(`[data-p=${k}]`).value,amt=num(g("amt"));
+    if(!(amt>0)){say("status","पेमेंट की रकम भरो।","bad");return;}
+    const all=pays();all.push({id:"p"+Date.now(),bill:btn.dataset.addp,date:g("date"),amt:amt,mode:g("mode"),note:g("note").trim()});
+    lset("pays_"+S.firm,all);const lp=all[all.length-1];enqueue({t:"pay",firm:cur.name,firmId:cur.id,rec:{id:lp.id,bill:lp.bill,date:lp.date,amt:lp.amt,mode:lp.mode,note:lp.note}});renderReg();say("status","पेमेंट दर्ज हो गई।","ok");});
+  $("reg").querySelectorAll("[data-delp]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("यह पेमेंट एंट्री हटानी है?")))return;lset("pays_"+S.firm,pays().filter(p=>p.id!==btn.dataset.delp));enqueue({t:"paydel",firm:cur.name,firmId:cur.id,rec:{id:btn.dataset.delp}});renderReg();});
+  $("reg").querySelectorAll("[data-delb]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("बिल #"+btn.dataset.delb+" रजिस्टर से हटाना है? उसकी पेमेंट एंट्री भी हट जाएंगी।")))return;
+    lset("bills_"+S.firm,lget("bills_"+S.firm,[]).filter(b=>String(b.no)!==btn.dataset.delb));lset("pays_"+S.firm,pays().filter(p=>String(p.bill)!==btn.dataset.delb));enqueue({t:"billdel",firm:cur.name,firmId:cur.id,rec:{no:btn.dataset.delb}});loadRecent();});
+  $("reg").querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>{
+    const b=lget("bills_"+S.firm,[]).find(x=>String(x.no)===btn.dataset.open);if(!b)return;
+    S.no=b.no;S.dt=b.date;S.party=b.party;S.items=(b.items&&b.items.length?b.items:[newItem()]).map(x=>({...newItem(),...x}));syncForm();draw();
+    say("status","बिल #"+b.no+" खुल गया। ज़रूरत हो तो बदलो, फिर PDF बनाओ।","ok");window.scrollTo({top:0,behavior:"smooth"});});
+}
+function loadRecent(){
+  recent=lget("bills_"+S.firm,[]).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));renderReg();
+  $("recent").textContent=recent.length?("पिछले बिल: "+recent.slice(0,4).map(b=>"#"+b.no+" "+(b.party||"")+" ₹"+inr(b.total||0)).join(" · ")):"इस फर्म का पहला बिल।";
+}
+
+// ---- image upload (logo / signature): shrink, paper to transparent ----
+async function prep(file,maxw,keepColour){
+  const url=URL.createObjectURL(file),img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
+  const k=Math.min(1,maxw/img.width),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const m=(p[i]+p[i+1]+p[i+2])/3;if(m>200)p[i+3]=0;else if(m>150)p[i+3]=Math.round((200-m)*255/50);if(!keepColour){p[i]=Math.min(p[i],40);p[i+1]=Math.min(p[i+1],40);p[i+2]=Math.min(p[i+2],90);}}
+  x.putImageData(d,0,0);URL.revokeObjectURL(url);return c.toDataURL("image/png");
+}
+$("f_sig").onchange=async e=>{const file=e.target.files[0];if(!file)return;
+  try{cur.sig=await prep(file,420,false);say("sigmsg","साइन लग गया। 'फर्म की डिटेल सेव करो' दबाओ तभी हमेशा के लिए रहेगा।","ok");draw();}catch(err){say("sigmsg","फोटो नहीं खुली, दूसरी फोटो लो।","bad");}};
+$("f_logo").onchange=async e=>{const file=e.target.files[0];if(!file)return;
+  try{cur.logo=await prep(file,300,false);say("sigmsg","लोगो लग गया। सेव करना न भूलना।","ok");draw();}catch(err){say("sigmsg","फोटो नहीं खुली।","bad");}};
+$("rmSig").onclick=()=>{cur.sig="";say("sigmsg","साइन हटा दिया। सेव करना न भूलना।");draw();};
+$("rmLogo").onclick=()=>{cur.logo="";say("sigmsg","लोगो हटा दिया। सेव करना न भूलना।");draw();};
+$("saveFirm").onclick=()=>{
+  readFirmForm();cur.ready=!!(cur.tag||cur.addr);draw();drawFirms();
+  const all=lget("firms",{});all[cur.id]={...cur};const ok=lset("firms",all);
+  say("firmmsg",ok?"फर्म की डिटेल सेव हो गई (इसी फोन/कंप्यूटर में)।":"सेव नहीं हुआ, जगह कम है।",ok?"ok":"bad");
+};
+["f_name","f_top","f_tag","f_addr","f_std","f_ph","f_mob","f_terms","f_pan","f_bank"].forEach(id=>$(id).addEventListener("input",()=>{readFirmForm();draw();}));
+
+// ---- header fields ----
+[["no","no"],["dt","dt"],["paddr","paddr"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;draw();}));
+const parties=()=>lget("parties",null)||[{name:"बाबा रामदेव केम फूड इण्डस्ट्रीज",addr:""},{name:"डिवाइन केम फूड",addr:""}];
+function renderParties(){$("plist").innerHTML=parties().map(p=>`<option value="${esc(p.name)}">${esc(p.addr||"")}</option>`).join("");}
+$("party").addEventListener("input",()=>{
+  S.party=$("party").value;const hit=parties().find(p=>p.name.trim().toLowerCase()===S.party.trim().toLowerCase());
+  if(hit){S.paddr=hit.addr||S.paddr;$("paddr").value=S.paddr;}
+  $("pnew").hidden=!(S.party.trim()&&!hit);draw();});
+$("addItem").onclick=()=>{S.items.push(newItem());drawItems();draw();};
+$("btnPrev").onclick=()=>document.querySelector(".pvwrap").scrollIntoView({behavior:"smooth"});
+
+// ---- PDF ----
+function ask(t){return new Promise(ok=>{const bar=document.createElement("div");bar.className="card";bar.innerHTML=`<div>${esc(t)}</div><div class="row2" style="margin-top:8px"><button class="btn" data-y>हाँ, बनाओ</button><button class="btn alt" data-n>नहीं</button></div>`;$("status").after(bar);bar.querySelector("[data-y]").onclick=()=>{bar.remove();ok(true);};bar.querySelector("[data-n]").onclick=()=>{bar.remove();ok(false);};});}
+$("btnPdf").onclick=async()=>{
+  if(!S.party.trim()){say("status","पहले पार्टी का नाम भरो।","bad");return;}
+  if(!S.no.trim()){say("status","बिल नं. भरो।","bad");return;}
+  if(!(total()>0)){say("status","रकम 0 है, वजन और दर भरो।","bad");return;}
+  if(recent.some(b=>String(b.no)===String(S.no))&&!(await ask("यह बिल नं. पहले बन चुका है। फिर भी बनाना है?")))return;
+  say("status","PDF बन रही है...");
+  try{
+    await document.fonts.ready;
+    const el=$("bill"),keep=el.style.transform;el.style.transform="none";
+    const canvas=await html2canvas(el,{scale:3,backgroundColor:"#ffffff",useCORS:true});
+    el.style.transform=keep;draw();
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a5",orientation:"portrait"});
+    const w=140,h=w*canvas.height/canvas.width;
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",4,(210-h)/2,w,h);
+    const name=("Bill "+S.no+" - "+cur.name+" - "+S.party).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,"").replace(/\s+/g," ").trim().slice(0,120)+".pdf";
+    const all=lget("bills_"+S.firm,[]).filter(b=>String(b.no)!==String(S.no));
+    const rec={no:S.no,date:S.dt,party:S.party,paddr:S.paddr,items:S.items.map(x=>({...x})),total:total(),savedAt:Date.now()};all.push(rec);
+    const pl=parties().filter(p=>p.name.trim().toLowerCase()!==S.party.trim().toLowerCase());pl.push({name:S.party.trim(),addr:S.paddr.trim()});pl.sort((a,b)=>a.name.localeCompare(b.name,"hi"));lset("parties",pl);renderParties();
+    lset("bills_"+S.firm,all);recent=all.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+    const pdfUri=pdf.output("datauristring"),url=URL.createObjectURL(pdf.output("blob")),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    say("status","PDF बन गई: "+name+" । बिल रजिस्टर में भी दर्ज हुआ।","ok");
+    enqueue({t:"bill",firm:cur.name,firmId:cur.id,file:name,pdf:pdfUri.split(",")[1],rec:billRow(rec),party:{name:S.party.trim(),addr:S.paddr.trim()}});
+    S.no=nextNo()||String(+S.no+1);S.party="";S.paddr="";S.items=[newItem()];syncForm();draw();loadRecent();
+  }catch(e){say("status","PDF नहीं बनी: "+(e&&e.message||e),"bad");}
+};
+
+// ---- Drive record (via Sir's own Google Apps Script link) ----
+const cfg=()=>lget("sync",{url:"",key:""}),queue=()=>lget("queue",[]);
+function billRow(r){
+  const parts=r.items.map(it=>{const c=calc(it);return {desc:((it.gede?it.gede+" गेड़े ":"")+it.d+((it.from||it.to)?" दि. "+dmy(it.from)+" से "+dmy(it.to)+" तक":"")).trim(),gross:f2(c.gc),pct:it.pct,ded:f2(c.kc),net:f2(c.nc),rate:it.rate,amt:c.amt};});
+  return {no:r.no,date:r.date,party:r.party,addr:r.paddr||"",lines:parts,total:r.total};
+}
+function syncStatus(){const q=queue().length;$("syncinfo").textContent=cfg().url?(q?`भेजना बाकी: ${q}। नेट आते ही अपने आप जाएगा।`:"Drive रिकॉर्ड चालू है, सब भेजा जा चुका है।"):"Drive लिंक अभी सेट नहीं है, रिकॉर्ड अभी सिर्फ इसी फोन/कंप्यूटर में है।";}
+function enqueue(o){const q=queue();q.push({...o,at:Date.now()});lset("queue",q);syncStatus();flush();}
+let flushing=false;
+async function flush(){
+  const c=cfg();if(!c.url||flushing||!navigator.onLine)return;flushing=true;
+  try{for(let q=queue();q.length;q=queue()){
+    const it=q[0];
+    const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.key,...it})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"fail");
+    lset("queue",queue().slice(1));syncStatus();}}
+  catch(e){say("syncinfo","Drive पर नहीं गया ("+(e.message||e)+"), बाद में फिर कोशिश होगी।","bad");}
+  flushing=false;
+}
+$("saveSync").onclick=async()=>{
+  const c={url:$("s_url").value.trim(),key:$("s_key").value.trim()};lset("sync",c);
+  if(!c.url){syncStatus();return;}
+  try{const r=await fetch(c.url+(c.url.includes("?")?"&":"?")+"action=ping&key="+encodeURIComponent(c.key));const j=await r.json();
+    say("syncinfo",j.ok?"Drive से जुड़ गया ✓ (रिकॉर्ड में अभी "+j.bills+" बिल हैं)":"गुप्त कोड गलत है।",j.ok?"ok":"bad");if(j.ok)flush();}
+  catch(e){say("syncinfo","लिंक नहीं खुला, लिंक दोबारा जाँचो।","bad");}
+};
+$("runSync").onclick=()=>{flush().then(syncStatus);};
+$("expAll").onclick=()=>{
+  const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(K)&&!/\.(sync|queue)$/.test(k))all[k]=localStorage.getItem(k);}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:"application/json"}));a.download="Jinovate Invoices records "+today()+".json";document.body.appendChild(a);a.click();a.remove();
+};
+addEventListener("online",flush);
+
+// ---- PIN gate: signature is stored encrypted on the site; PIN unlocks it on this device ----
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pin){
+  const e=await (await fetch("sig.enc.json",{cache:"no-store"})).json();
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(e.salt),iterations:e.it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.iv)},key,b64(e.ct));
+  return "data:image/png;base64,"+new TextDecoder().decode(pt);
+}
+function applyDefaultSig(){const d=lget("sigdefault","");if(!d)return;const saved=lget("firms",{});ORDER.forEach(id=>{if(!(saved[id]&&"sig" in saved[id]))F[id].sig=d;});}
+function gateOpen(){return new Promise(ok=>{
+  if(lget("unlocked",false)){applyDefaultSig();ok();return;}
+  const g=$("gate");g.style.display="flex";$("pin").focus();
+  const go=async()=>{try{const d=await unlock($("pin").value.trim());lset("sigdefault",d);lset("unlocked",true);applyDefaultSig();g.style.display="none";ok();}catch(e){say("pinmsg","पिन गलत है।","bad");}};
+  $("pinGo").onclick=go;$("pin").onkeydown=e=>{if(e.key==="Enter")go();};
+});}
+
+// ---- start ----
+addEventListener("resize",()=>draw());
+gateOpen().then(function(){
+  const saved=lget("firms",{});Object.keys(saved).forEach(id=>{if(F[id])Object.assign(F[id],saved[id]);});drawFirms();
+  say("dbmsg","");const c=cfg();$("s_url").value=c.url||"";$("s_key").value=c.key||"";syncStatus();renderParties();flush();
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+});
+</script>
+</body>
+</html>
