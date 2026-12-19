@@ -157,6 +157,7 @@ details summary{cursor:pointer;font-weight:600}
     <div id="reg"></div>
   </div>
 
+  <div hidden id="adminbox">
   <details class="card" id="fd">
     <summary>फर्म की डिटेल बदलो (नाम, पता, PAN, बैंक, साइन)</summary>
     <label for="f_name">फर्म का नाम (बिल पर बड़े अक्षरों में)</label><input id="f_name">
@@ -184,6 +185,7 @@ details summary{cursor:pointer;font-weight:600}
     <button class="btn alt sm" id="runSync" type="button">अभी भेजो</button>
     <button class="btn alt sm" id="expAll" type="button">सारा रिकॉर्ड फाइल में उतारो</button>
   </details>
+  </div>
 </div>
 
 <div class="foot"><b>JINOVATE</b><br>Finance &amp; tax consultants · www.jinovate.com</div>
@@ -263,7 +265,7 @@ function fillFirmForm(){
   const f=cur;$("f_name").value=f.name;$("f_a1").value=f.a1;$("f_a2").value=f.a2;$("f_pan").value=f.pan||"";$("f_tel").value=f.tel||"";$("f_email").value=f.email||"";
   $("f_bank").value=f.bank||"";$("f_terms").value=f.terms;$("f_trans").checked=!!f.trans;
   say("sigmsg",f.sig?"साइन लगा हुआ है।":"साइन अभी नहीं है। बिल पर साइन की जगह खाली रहेगी।",f.sig?"ok":"");
-  $("fd").open=!f.ready;
+  
 }
 function readFirmForm(){
   const f=cur;f.name=$("f_name").value.trim().toUpperCase();f.a1=$("f_a1").value.trim();f.a2=$("f_a2").value.trim();f.pan=$("f_pan").value.trim().toUpperCase();
@@ -492,7 +494,7 @@ async function unlock(pin){
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.iv)},key,b64(e.ct));
   const bin=atob(new TextDecoder().decode(pt));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
 }
-function applyPack(){const k=lget("secpack",null);if(!k)return;const saved=lget("firms2",{});
+function applyPack(){const k=lget("secpack",null);if(!k)return;if(k.sync&&k.sync.url&&!lget("sync",{}).url)lset("sync",k.sync);const saved=lget("firms2",{});
   ORDER.forEach(id=>{const sv=saved[id]||{},pk=(k.firms||{})[id]||{};
     if(!sv.sig&&k.sig)F[id].sig=k.sig;
     Object.keys(pk).forEach(x=>{if(!(sv[x]))F[id][x]=pk[x];});});}
