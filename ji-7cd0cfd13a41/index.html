@@ -42,6 +42,10 @@ h1{font-size:20px;margin:4px 0 2px}
 .hero .bs{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:#A9B7D8;margin-top:4px}
 .hero .bt{font-size:14px;font-weight:600;margin-top:8px;color:#E9EEFA}
 .hero .bd{font-size:12px;color:#A9B7D8;margin-top:1px}
+#status:not(:empty){position:fixed;left:14px;right:14px;bottom:84px;z-index:30;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(8,28,66,.25);margin:0}
+#status.bad{border-left-color:#c0392b}
+.modal{position:fixed;inset:0;background:rgba(8,28,66,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{max-width:360px;width:100%;margin:0}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 6px}
 .foot b{font:400 15px "Instrument Serif",Georgia,serif;letter-spacing:3px;color:var(--ink)}
 #gate .gl{font:400 34px/1 "Instrument Serif",Georgia,serif;letter-spacing:5px;margin:8px 0 2px}
@@ -157,6 +161,7 @@ details summary{cursor:pointer;font-weight:600}
     <div id="reg"></div>
   </div>
 
+  <div class="msg" id="status"></div>
   <div hidden id="adminbox">
   <details class="card" id="fd">
     <summary>फर्म की डिटेल बदलो (नाम, पता, PAN, बैंक, साइन)</summary>
@@ -175,7 +180,6 @@ details summary{cursor:pointer;font-weight:600}
     <button class="btn alt sm" id="rmSig" type="button">साइन हटाओ</button>
     <div class="msg" id="firmmsg"></div>
   </details>
-  <div class="msg" id="status"></div>
   <details class="card" id="syncd">
     <summary>Drive रिकॉर्ड (ऑटो बैकअप)</summary>
     <div class="msg" id="syncinfo"></div>
@@ -220,7 +224,8 @@ const dmy=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"-"+m+"-"+y;};
 const dsl=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"/"+m+"/"+y;};
 const fy=s=>{const [y,m]=(s||today()).split("-").map(Number);return m>=4?y+"-"+String(y+1).slice(2):(y-1)+"-"+String(y).slice(2);};
 const invNo=(n,d)=>{n=String(n==null?"":n).trim();if(!n)return"";return (/^\d+$/.test(n)?n.padStart(2,"0"):n)+"/"+fy(d);};
-const say=(id,t,cls)=>{const e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"");};
+let stT=null;
+const say=(id,t,cls)=>{const e=$(id);e.textContent=t||"";e.className="msg"+(cls?" "+cls:"");if(id==="status"){clearTimeout(stT);if(t)stT=setTimeout(()=>{e.textContent="";},cls==="bad"?9000:6000);}};
 
 // ---- the calculation (Sir's rules) ----
 // kam = gross x pct%, rounded UP to 2 decimals; net = gross - kam; amount in paise = net x rate;
@@ -370,9 +375,9 @@ function renderReg(){
     if(!(amt>0)){say("status","पेमेंट की रकम भरो।","bad");return;}
     const all=pays();all.push({id:"p"+Date.now(),bill:btn.dataset.addp,date:g("date"),amt:amt,mode:g("mode"),note:g("note").trim()});
     lset("pays_"+S.firm,all);const lp=all[all.length-1];enqueue({t:"pay",firm:cur.name,firmId:cur.id,rec:{id:lp.id,bill:lp.bill,date:lp.date,amt:lp.amt,mode:lp.mode,note:lp.note}});renderReg();say("status","पेमेंट दर्ज हो गई।","ok");});
-  $("reg").querySelectorAll("[data-delp]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("यह पेमेंट एंट्री हटानी है?")))return;lset("pays_"+S.firm,pays().filter(p=>p.id!==btn.dataset.delp));enqueue({t:"paydel",firm:cur.name,firmId:cur.id,rec:{id:btn.dataset.delp}});renderReg();});
-  $("reg").querySelectorAll("[data-delb]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("बिल नं. "+btn.dataset.delb+" रजिस्टर से हटाना है? उसकी पेमेंट एंट्री भी हट जाएंगी।")))return;
-    lset("bills_"+S.firm,lget("bills_"+S.firm,[]).filter(b=>String(b.no)!==btn.dataset.delb));lset("pays_"+S.firm,pays().filter(p=>String(p.bill)!==btn.dataset.delb));enqueue({t:"billdel",firm:cur.name,firmId:cur.id,rec:{no:btn.dataset.delb}});loadRecent();});
+  $("reg").querySelectorAll("[data-delp]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("यह पेमेंट एंट्री हटानी है?","हाँ, हटाओ")))return;lset("pays_"+S.firm,pays().filter(p=>p.id!==btn.dataset.delp));enqueue({t:"paydel",firm:cur.name,firmId:cur.id,rec:{id:btn.dataset.delp}});renderReg();});
+  $("reg").querySelectorAll("[data-delb]").forEach(btn=>btn.onclick=async()=>{if(!(await ask("बिल नं. "+btn.dataset.delb+" रजिस्टर से हटाना है? उसकी पेमेंट एंट्री भी हट जाएंगी।","हाँ, हटाओ")))return;
+    lset("bills_"+S.firm,lget("bills_"+S.firm,[]).filter(b=>String(b.no)!==btn.dataset.delb));lset("pays_"+S.firm,pays().filter(p=>String(p.bill)!==btn.dataset.delb));enqueue({t:"billdel",firm:cur.name,firmId:cur.id,rec:{no:btn.dataset.delb}});loadRecent();if(!S.party.trim()){S.no=nextNo();$("no").value=S.no;draw();}say("status","बिल नं. "+btn.dataset.delb+" हटा दिया।","ok");});
   $("reg").querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>{
     const b=lget("bills_"+S.firm,[]).find(x=>String(x.no)===btn.dataset.open);if(!b)return;
     S.no=b.no;S.dt=b.date;S.party=b.party;S.paddr=b.paddr||"";S.ppan=b.ppan||"";S.pmob=b.pmob||"";S.gr=b.gr||"";S.trn=b.trn||"";S.veh=b.veh||"";S.stn=b.stn||"";S.items=(b.items&&b.items.length?b.items:[newItem()]).map(x=>({...newItem(),...x}));syncForm();draw();
@@ -425,12 +430,12 @@ $("addItem").onclick=()=>{S.items.push(newItem());drawItems();draw();};
 $("btnPrev").onclick=()=>document.querySelector(".pvwrap").scrollIntoView({behavior:"smooth"});
 
 // ---- PDF ----
-function ask(t){return new Promise(ok=>{const bar=document.createElement("div");bar.className="card";bar.innerHTML=`<div>${esc(t)}</div><div class="row2" style="margin-top:8px"><button class="btn" data-y>हाँ, बनाओ</button><button class="btn alt" data-n>नहीं</button></div>`;$("status").after(bar);bar.querySelector("[data-y]").onclick=()=>{bar.remove();ok(true);};bar.querySelector("[data-n]").onclick=()=>{bar.remove();ok(false);};});}
+function ask(t,yes){return new Promise(ok=>{const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><div style="font-size:16px;font-weight:600">${esc(t)}</div><div class="row2" style="margin-top:14px"><button class="btn" data-y type="button">${esc(yes||"हाँ")}</button><button class="btn alt" data-n type="button">नहीं</button></div></div>`;document.body.appendChild(m);const done=v=>{m.remove();ok(v);};m.querySelector("[data-y]").onclick=()=>done(true);m.querySelector("[data-n]").onclick=()=>done(false);m.addEventListener("click",e=>{if(e.target===m)done(false);});});}
 $("btnPdf").onclick=async()=>{
   if(!S.party.trim()){say("status","पहले पार्टी का नाम भरो।","bad");return;}
   if(!S.no.trim()){say("status","बिल नं. भरो।","bad");return;}
   if(!(total()>0)){say("status","रकम 0 है, वजन और दर भरो।","bad");return;}
-  if(recent.some(b=>String(b.no)===String(S.no))&&!(await ask("यह बिल नं. पहले बन चुका है। फिर भी बनाना है?")))return;
+  if(recent.some(b=>String(b.no)===String(S.no))&&!(await ask("यह बिल नं. पहले बन चुका है। फिर भी बनाना है?","हाँ, बनाओ")))return;
   say("status","PDF बन रही है...");
   try{
     await document.fonts.ready;
