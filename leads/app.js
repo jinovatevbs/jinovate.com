@@ -1,7 +1,7 @@
 /* Jinovate Lead Desk – screens. This file is public and holds no data; everything comes from the API after login. */
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbyY4E4qjZfkIbuJs80n_y4xpfZwcj0j02Phd0OkIkFu8_T0XMF95E8h0MD3oYxrbHl7jg/exec';
-const COLOR = { 'New': '#B4BCCB', 'Not reachable': '#7B8499', 'Called': '#2F6FDE', 'Interested': '#D99000', 'Meeting': '#7B4BD1', 'Proposal sent': '#D9601A', 'Won': '#16875A', 'Not interested': '#BE2A2A' };
+const COLOR = { 'New': '#B4BCCB', 'Contact details not found': '#A0764A', 'Not reachable': '#7B8499', 'Called': '#2F6FDE', 'Interested': '#D99000', 'Meeting': '#7B4BD1', 'Proposal sent': '#D9601A', 'Won': '#16875A', 'Not interested': '#BE2A2A' };
 const CLOSED = ['Won', 'Not interested'];
 const LF = ['cin', 'status', 'phone', 'contact_person', 'email', 'next_follow_up', 'remarks', 'assigned_to', 'updated_by', 'updated_at'];
 const EDIT = ['status', 'phone', 'contact_person', 'email', 'next_follow_up', 'remarks'];
@@ -190,7 +190,7 @@ function pipeHtml() {
   const st = B.statuses.slice(1), max = Math.max(1, ...st.map(s => n[s])), s = STATS && STATS.period === V.period ? STATS : null;
   if (!s) loadStats();
   const F = [['approached', 'Approached'], ['spoke', 'Baat hui'], ['interested', 'Interested'], ['meeting', 'Meeting'], ['proposal', 'Proposal'], ['won', 'Won']];
-  return `<h2>Abhi kahan hai</h2><p class="sub">${num(COS.length - n.New)} companies approach hui, ${num(n.New)} baaki.</p>
+  return `<h2>Abhi kahan hai</h2><p class="sub">${num(COS.length - n.New - (n['Contact details not found'] || 0))} companies approach hui, ${num(n['Contact details not found'])} ka contact nahi mila, ${num(n.New)} baaki.</p>
     <div class="bars">${st.map(k => `<button class="bar" data-a="tostatus" data-v="${esc(k)}" style="--c:${COLOR[k]}"><span>${esc(k)}</span><i><b style="width:${n[k] / max * 100}%"></b></i><span class="n">${num(n[k])}</span></button>`).join('')}</div>
     <h2>Kaam ka hisaab</h2><div class="chips">${[['week', 'Is hafte'], ['lastweek', 'Pichla hafta'], ['month', 'Is mahine'], ['lastmonth', 'Pichla mahina'], ['all', 'Shuru se']].map(p => `<button class="chip" data-a="period" data-v="${p[0]}" aria-pressed="${V.period === p[0]}">${p[1]}</button>`).join('')}</div>
     ${!s ? '<p class="empty" style="margin-top:12px">Load ho raha hai…</p>' : s.error ? `<p class="err">${esc(s.error)}</p>` : `<h2>Conversion funnel</h2><p class="sub">Is samay mein kitni companies is stage tak pahunchi. % pichle stage se.</p>
