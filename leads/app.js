@@ -148,9 +148,11 @@ const mineL = l => l.assigned_to === B.me.email || (!l.assigned_to && l.updated_
 function todayHtml() {
   const due = [...L.values()].filter(l => mineL(l) && l.next_follow_up && l.next_follow_up <= B.today && !CLOSED.includes(l.status) && BY.has(l.cin)).sort((a, b) => a.next_follow_up < b.next_follow_up ? -1 : 1).map(l => BY.get(l.cin));
   const dueSet = new Set(due.map(c => c.cin)), mine = [], open = [];
-  for (const c of COS) { const l = lead(c.cin); if (l.status !== 'New' || dueSet.has(c.cin) || l.next_follow_up > B.today) continue; if (l.assigned_to === B.me.email) mine.push(c); else if (!l.assigned_to && open.length < 15) open.push(c); }
+  for (const c of COS) { const l = lead(c.cin); if (l.status !== 'New' || dueSet.has(c.cin) || l.next_follow_up > B.today) continue; if (l.assigned_to === B.me.email) mine.push(c); else if (!l.assigned_to) open.push(c); }
+  const ph = c => lead(c.cin).phone ? 0 : 1, first = (x, y) => ph(x) - ph(y); mine.sort(first); open.sort(first);   // number saved → on top; order by date stays within each group
+  const ready = mine.filter(c => !ph(c)).length;
   return `<h2>Aaj ke follow-up (${num(due.length)})</h2><p class="sub">Aaj ke aur late wale, sabse purana pehle.</p>${listHtml(due, 'Aaj koi follow-up baaki nahi.')}
-    <h2>Agli 15 nayi companies</h2><p class="sub">${mine.length ? `Aapko di hui ${num(mine.length)} companies baaki hain. Pehle wahi.` : 'Abhi aapko koi company assign nahi hai, isliye khuli list se.'}</p>${listHtml(mine.concat(open).slice(0, 15), 'Koi untouched company nahi bachi.')}`;
+    <h2>Agli 15 nayi companies</h2><p class="sub">${mine.length ? `Aapko di hui ${num(mine.length)} companies baaki hain${ready ? `, ${num(ready)} ka number save hai, wahi sabse upar` : ''}. Pehle wahi.` : 'Abhi aapko koi company assign nahi hai, isliye khuli list se.'}</p>${listHtml(mine.concat(open).slice(0, 15), 'Koi untouched company nahi bachi.')}`;
 }
 function filtered() {
   const q = V.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
