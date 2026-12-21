@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#00a862">
+<meta name="apple-mobile-web-app-title" content="बिल डेस्क">
+<title>Nawa Shop बिल डेस्क</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div id="gate">
+ <form id="gform" autocomplete="on">
+  <h2>Nawa Shop बिल डेस्क</h2>
+  <div class="meta" id="gsub">लॉग इन करें</div>
+  <label>यूज़र ID<br><input id="gid" name="username" autocomplete="username" autocapitalize="none" required></label>
+  <label id="lcode" hidden>ईमेल पर आया कोड<br><input id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+  <label><span id="lpin">PIN</span><br><input id="gpin" name="password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
+  <button type="submit" id="gbtn">खोलें</button>
+  <button type="button" class="link" id="gswitch">PIN बनाएँ / भूल गए</button>
+  <p id="gerr" role="alert"></p>
+ </form>
+</div>
+<header>
+ <div class="wrap">
+  <button id="logout" type="button">लॉग आउट</button><h1>Nawa Shop बिल डेस्क</h1>
+  <p>बिल डालिए, Claude बताएगा किस फर्म का है: AKJ, JA या PB</p>
+  <div class="tiles" id="tiles">
+   <button class="tile" data-f="AKJ" aria-pressed="false"><b class="num" id="c-AKJ">0</b><span>AKJ · अनिल कुमार जैन</span><br><span id="t-AKJ">₹0</span></button>
+   <button class="tile" data-f="JA" aria-pressed="false"><b class="num" id="c-JA">0</b><span>JA · जिनेन्द्र एजेंसी</span><br><span id="t-JA">₹0</span></button>
+   <button class="tile" data-f="PB" aria-pressed="false"><b class="num" id="c-PB">0</b><span>PB · पटवारी ब्रदर्स</span><br><span id="t-PB">₹0</span></button>
+   <button class="tile" data-f="UNKNOWN" aria-pressed="false"><b class="num" id="c-UNKNOWN">0</b><span>जाँचना है</span><br><span id="t-UNKNOWN">₹0</span></button>
+  </div>
+ </div>
+</header>
+<nav class="wrap tabs" id="tabs"><a href="#bills" data-v="bills">बिल</a><a href="#rates" data-v="rates">परचेज रेट लिस्ट</a></nav>
+<main class="wrap" id="v-bills">
+ <label class="drop" id="drop" for="file">
+  <div>
+   <h2>बिल की फोटो या PDF यहाँ डालें</h2>
+   <p>एक साथ कई बिल चुन सकते हैं। मोबाइल पर कैमरा से फोटो भी ले सकते हैं। PDF का पहला पेज पढ़ा जाएगा।</p>
+   <p class="pick"><span class="btn main">बिल चुनें</span></p>
+  </div>
+ </label>
+ <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+ <div class="bar">
+  <input id="q" type="search" placeholder="पार्टी, बिल नंबर या रकम से खोजें">
+  <button class="btn" id="all">सभी बिल</button>
+  <button class="btn" id="copy">CSV कॉपी करें</button>
+ </div>
+ <p id="note">लोड हो रहा है…</p>
+ <div class="list" id="list"></div>
+</main>
+<main class="wrap" id="v-rates" hidden>
+ <h2 class="rh">परचेज रेट लिस्ट</h2>
+ <p class="meta">हर आइटम किस रेट पर खरीदा, किससे खरीदा, और मार्केट में आज उसका भाव क्या चल रहा है। ऊपर की फर्म टाइल दबाकर एक फर्म की लिस्ट देखें।</p>
+ <div class="bar">
+  <input id="rq" type="search" placeholder="आइटम या सप्लायर खोजें">
+  <button class="btn main" id="mkall">सबका मार्केट रेट देखें</button>
+  <button class="btn" id="rcopy">CSV कॉपी करें</button>
+ </div>
+ <p id="rnote" class="meta"></p>
+ <div class="scroll"><table id="rt"></table></div>
+ <p class="meta small">मार्केट रेट Claude इंटरनेट से ढूँढ़कर बताता है (GST से पहले); यह अंदाज़ा है, पक्का भाव नहीं। हर रेट के नीचे उसका स्रोत दिया है।</p>
+</main>
+<dialog id="dlg"><img id="big" alt="बिल"><p id="bigmsg" class="meta"></p></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="vendor/pdf.min.js" defer></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>

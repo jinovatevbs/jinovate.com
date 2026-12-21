@@ -1,0 +1,10 @@
+{
+  "name": "Nawa Shop बिल डेस्क",
+  "short_name": "बिल डेस्क",
+  "start_url": "/shop/",
+  "scope": "/shop/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00a862",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}
