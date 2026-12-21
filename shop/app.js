@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 
-let TOKEN = ls('nsb_tok'), bills = [], market = {}, pending = [], filter = '', ask = null, view = 'bills';
+let TOKEN = ls('nsb_tok'), bills = [], market = {}, editing = null, filter = '', ask = null, view = 'bills';
 const open = new Set();
 
 function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, bad ? 5000 : 2600); }
@@ -74,9 +74,9 @@ function render() {
   }
   document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', t.dataset.f === filter));
   const rows = bills.filter(b => (!filter || b.firm === filter) && (!q || [b.party, b.billNo, b.amount, b.date, b.fileName, b.src].join(' ').toLowerCase().includes(q)));
-  const p = pending.map(x => `<div class="bill busy"><div class="thumb"></div><div><div class="party">${esc(x.name)}</div><div class="meta ${x.err ? 'err' : ''}">${x.err ? esc(x.err) : '<span class="spin"></span>' + esc(x.step)}</div></div><div class="act">${x.err ? `<button class="btn" data-drop="${x.id}">हटाएँ</button>` : ''}</div></div>`).join('');
+  const p = '';
   const r = rows.map(b => `<div class="bill" data-id="${esc(b.id)}">
-  ${b.scanId ? `<button class="thumb" data-big="${esc(b.id)}" aria-label="बिल की फोटो देखें">फोटो देखें</button>` : `<div class="thumb">${esc(b.src || 'स्कैन')}</div>`}
+  <div class="thumb">${esc(b.src || '')}</div>
   <div>
    <div><span class="tag ${esc(b.firm)}">${esc(b.firm === 'UNKNOWN' ? '?' : b.firm)}</span><span class="party">${esc(b.party || 'पार्टी का नाम नहीं मिला')}</span></div>
    <div class="meta">${esc(b.kind || '')}${b.billNo ? ' · बिल ' + esc(b.billNo) : ''}${b.date ? ' · ' + esc(b.date) : ''}${b.gst ? ' · GST ' + esc(inr(b.gst)) : ''}</div>
@@ -86,67 +86,21 @@ function render() {
   <div class="act">
    <span class="amt">${esc(inr(b.amount))}</span>
    <select data-set="${esc(b.id)}" aria-label="फर्म बदलें">${Object.keys(FIRMS).map(f => `<option value="${f}" ${f === b.firm ? 'selected' : ''}>${f === 'UNKNOWN' ? '? पता नहीं' : f + ' · ' + FIRMS[f]}</option>`).join('')}</select>
+   <button class="btn" data-edit="${esc(b.id)}">बदलें</button>
    ${ask === b.id ? `<button class="btn" data-del="${esc(b.id)}" style="color:var(--warn)">हाँ, हटाएँ</button><button class="btn" data-no="1">नहीं</button>` : `<button class="btn" data-ask="${esc(b.id)}">हटाएँ</button>`}
   </div></div>`).join('');
   $('list').innerHTML = p + r || `<div class="empty">${bills.length ? 'इस फ़िल्टर में कोई बिल नहीं।' : 'अभी कोई बिल नहीं है। ऊपर से पहला बिल डालिए।'}</div>`;
   renderRates();
 }
 
-const b64 = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(blob); });
-async function toImage(file) {
-  if (file.type === 'application/pdf') {
-    if (!window.pdfjsLib) throw new Error('PDF पढ़ने वाला हिस्सा लोड नहीं हुआ, पेज रीफ़्रेश करें।');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-    const page = await pdf.getPage(1);
-    const v = page.getViewport({ scale: 1 }); const sc = Math.min(2.5, 1800 / Math.max(v.width, v.height));
-    const vp = page.getViewport({ scale: sc }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-    return await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  }
-  const bmp = await createImageBitmap(file);
-  const sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-}
-
-async function processFile(file) {
-  const item = { id: crypto.randomUUID(), name: file.name, step: 'फोटो तैयार कर रहे हैं…' };
-  pending.unshift(item); render();
-  try {
-    const jpg = await toImage(file);
-    const args = { fileName: file.name, image: await b64(jpg) };
-    if (file.type === 'application/pdf' && file.size < 8e6) { args.original = await b64(file); args.originalMime = file.type; }
-    item.step = 'बिल सेव कर रहे हैं, Claude पढ़ रहा है…'; render();
-    const doc = await api('addBill', args);
-    pending = pending.filter(x => x !== item);
-    if (!bills.some(b => b.id === doc.id)) bills.unshift(doc);
-    render();
-  } catch (e) { item.err = 'नहीं पढ़ पाए: ' + (e.message || e); render(); }
-}
-let queue = Promise.resolve();
-function addFiles(list) { for (const f of list) if (/^image\/|pdf$/.test(f.type)) queue = queue.then(() => processFile(f)); }
-
-$('file').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
-const drop = $('drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); });
 $('tiles').addEventListener('click', e => { const t = e.target.closest('.tile'); if (!t) return; filter = filter === t.dataset.f ? '' : t.dataset.f; render(); });
 $('all').addEventListener('click', () => { filter = ''; $('q').value = ''; render(); });
 $('q').addEventListener('input', render);
 $('list').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.big) {
-    $('big').removeAttribute('src'); $('big').hidden = true; $('bigmsg').textContent = 'फोटो आ रही है…'; $('dlg').showModal();
-    try { const r = await api('img', { id: t.dataset.big }); $('big').src = 'data:' + r.mime + ';base64,' + r.data; $('big').hidden = false; $('bigmsg').textContent = ''; }
-    catch (err) { $('bigmsg').textContent = err.message; }
-    return;
-  }
+  if (t.dataset.edit) { openForm(bills.find(x => x.id === t.dataset.edit)); return; }
   if (t.dataset.ask) { ask = t.dataset.ask; render(); return; }
   if (t.dataset.no) { ask = null; render(); return; }
-  if (t.dataset.drop) { pending = pending.filter(x => x.id !== t.dataset.drop); render(); return; }
   if (t.dataset.del) {
     const id = t.dataset.del; ask = null; t.disabled = true;
     try { await api('deleteBill', { id }); bills = bills.filter(x => x.id !== id); render(); toast('बिल हटा दिया।'); }
@@ -161,12 +115,77 @@ $('list').addEventListener('change', async e => {
   catch (err) { setNote('बदल नहीं पाए: ' + err.message, 1); }
   render();
 });
-$('dlg').addEventListener('click', () => $('dlg').close());
 const csvOf = rows => rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
 $('copy').addEventListener('click', async () => {
   const rows = bills.filter(b => !filter || b.firm === filter);
-  const csv = csvOf([['फर्म', 'खरीद/बिक्री', 'पार्टी', 'बिल नंबर', 'तारीख', 'रकम', 'GST', 'फाइल/पेज'], ...rows.map(b => [b.firm, b.kind, b.party, b.billNo, b.date, b.amount, b.gst, b.fileName || b.src])]);
+  const csv = csvOf([['फर्म', 'खरीद/बिक्री', 'पार्टी', 'बिल नंबर', 'तारीख', 'रकम', 'GST', 'पेज/स्रोत', 'नोट'], ...rows.map(b => [b.firm, b.kind, b.party, b.billNo, b.date, b.amount, b.gst, b.src, b.note])]);
   try { await navigator.clipboard.writeText(csv); setNote(rows.length + ' बिल CSV में कॉपी हो गए। Excel या Google Sheet में पेस्ट करें।'); } catch (e) { setNote('कॉपी नहीं हो पाया।', 1); }
+});
+
+
+/* ---------- बिल हाथ से जोड़ना / बदलना ---------- */
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+function fillLists() {
+  const items = new Set(), parties = new Set();
+  for (const b of bills) { if (b.party) parties.add(b.party); for (const i of b.items || []) if (i.std || i.name) items.add(i.std || i.name); }
+  $('ditem').innerHTML = [...items].sort().map(x => `<option value="${esc(x)}">`).join('');
+  $('dparty').innerHTML = [...parties].sort().map(x => `<option value="${esc(x)}">`).join('');
+}
+function rowHtml(i) {
+  i = i || {};
+  return `<tr data-raw="${esc(i.std && i.name !== i.std ? i.name : '')}" data-note="${esc(i.note || '')}"><td><input class="iname" list="ditem" value="${esc(i.std || i.name || '')}" aria-label="आइटम"></td><td><input class="iunit" list="dunit" value="${esc(i.unit || '')}" aria-label="यूनिट" style="width:80px"></td><td><input class="iqty" type="number" step="any" inputmode="decimal" value="${i.qty ?? ''}" aria-label="मात्रा"></td><td><input class="irate" type="number" step="any" inputmode="decimal" value="${i.rate ?? ''}" aria-label="रेट"></td><td><input class="igst" type="number" step="any" inputmode="decimal" value="${i.gstPct ?? ''}" aria-label="GST %" style="width:70px"></td><td><input class="iamt" type="number" step="any" inputmode="decimal" value="${i.amount ?? ''}" aria-label="रकम"></td><td><button class="btn" type="button" data-rm="1" aria-label="आइटम हटाएँ">✕</button></td></tr>`;
+}
+function openForm(b) {
+  editing = b || null; fillLists();
+  $('etitle').textContent = b ? 'बिल बदलें' + (b.src ? ' (' + b.src + ')' : '') : 'नया बिल';
+  $('ffirm').value = b ? b.firm : (filter && filter !== 'UNKNOWN' ? filter : 'AKJ');
+  $('fparty').value = b ? b.party : ''; $('fbill').value = b ? b.billNo : ''; $('fdate').value = b ? b.date : new Date().toISOString().slice(0, 10);
+  $('fgst').value = b ? b.gst : ''; $('famt').value = b ? b.amount : ''; $('fnote').value = b ? b.note || '' : ''; $('ferr').textContent = '';
+  $('frows').innerHTML = (b && b.items.length ? b.items : [null, null, null]).map(rowHtml).join('');
+  $('famt').dataset.auto = b ? '' : '1'; $('fgst').dataset.auto = b ? '' : '1';
+  $('ed').showModal(); $('fparty').focus();
+}
+function readRows() {
+  return [...$('frows').querySelectorAll('tr')].map(tr => {
+    const v = c => tr.querySelector(c).value.trim();
+    const std = v('.iname'); if (!std) return null;
+    const o = { std, name: tr.dataset.raw || std, unit: v('.iunit'), qty: +v('.iqty') || 0, rate: +v('.irate') || 0, gstPct: +v('.igst') || 0, amount: v('.iamt') === '' ? '' : +v('.iamt') };
+    if (tr.dataset.note) o.note = tr.dataset.note;
+    return o;
+  }).filter(Boolean);
+}
+function recalc(e) {
+  const tr = e && e.target.closest('tr');
+  if (tr && e.target.matches('.iqty,.irate,.igst')) {
+    const q = +tr.querySelector('.iqty').value || 0, r = +tr.querySelector('.irate').value || 0, g = +tr.querySelector('.igst').value || 0;
+    if (q && r) tr.querySelector('.iamt').value = r2(q * r * (1 + g / 100));
+  }
+  const rows = readRows(); let tot = 0, gst = 0;
+  for (const i of rows) { const a = i.amount === '' ? i.qty * i.rate * (1 + i.gstPct / 100) : i.amount; tot += a; gst += a - a / (1 + i.gstPct / 100); }
+  if ($('famt').dataset.auto) $('famt').value = r2(tot) || '';
+  if ($('fgst').dataset.auto) $('fgst').value = r2(gst) || '';
+}
+$('add').addEventListener('click', () => openForm(null));
+$('addrow').addEventListener('click', () => { $('frows').insertAdjacentHTML('beforeend', rowHtml()); $('frows').lastElementChild.querySelector('input').focus(); });
+$('frows').addEventListener('input', recalc);
+$('frows').addEventListener('click', e => { if (e.target.dataset.rm) { e.target.closest('tr').remove(); recalc(); } });
+$('famt').addEventListener('input', () => { $('famt').dataset.auto = ''; });
+$('fgst').addEventListener('input', () => { $('fgst').dataset.auto = ''; });
+$('fcancel').addEventListener('click', () => $('ed').close());
+$('ef').addEventListener('submit', async e => {
+  e.preventDefault();
+  const args = { firm: $('ffirm').value, party: $('fparty').value.trim(), billNo: $('fbill').value.trim(), date: $('fdate').value, gst: +$('fgst').value || 0, amount: +$('famt').value || 0, note: $('fnote').value.trim(), items: readRows() };
+  if (editing) { args.id = editing.id; args.kind = editing.kind; }
+  if (!args.party) { $('ferr').textContent = 'पार्टी का नाम डालें।'; return; }
+  if (!args.amount && !args.items.length) { $('ferr').textContent = 'कम से कम एक आइटम या कुल रकम डालें।'; return; }
+  const btn = $('fsave'); btn.disabled = true; btn.textContent = 'सेव हो रहा है…';
+  try {
+    const doc = await api('saveBill', args);
+    const k = bills.findIndex(x => x.id === doc.id);
+    if (k >= 0) bills[k] = doc; else bills.unshift(doc);
+    $('ed').close(); render(); toast(editing ? 'बिल बदल दिया।' : 'बिल जुड़ गया।');
+  } catch (err) { $('ferr').textContent = err.message; }
+  btn.disabled = false; btn.textContent = 'सेव करें';
 });
 
 /* ---------- परचेज रेट लिस्ट ---------- */

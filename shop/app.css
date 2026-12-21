@@ -74,3 +74,8 @@ tr.hist td{background:var(--mist);font-size:14px}
 #logout{float:right;color:#fff;background:transparent;border:1px solid #fff8;border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;max-width:92vw}
 #toast.bad{background:var(--warn)}
+.addrow{margin:20px 0 6px}.btn.big{font-size:18px;min-height:52px;padding:10px 22px}
+#ed{width:min(96vw,980px)}#ef{padding:20px;display:grid;gap:12px}#ef h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.grid label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.grid .wide{grid-column:1/-1}
+#ef input,#ef select{font-size:16px;font-family:inherit;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+table.items td{padding:4px}table.items input{min-width:70px}table.items td:first-child input{min-width:200px}

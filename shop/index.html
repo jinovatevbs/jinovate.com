@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <div id="gate">
@@ -30,7 +30,7 @@
 <header>
  <div class="wrap">
   <button id="logout" type="button">लॉग आउट</button><h1>Nawa Shop बिल डेस्क</h1>
-  <p>बिल डालिए, Claude बताएगा किस फर्म का है: AKJ, JA या PB</p>
+  <p>AKJ, JA और PB – तीनों फर्म के परचेज बिल और रेट एक जगह</p>
   <div class="tiles" id="tiles">
    <button class="tile" data-f="AKJ" aria-pressed="false"><b class="num" id="c-AKJ">0</b><span>AKJ · अनिल कुमार जैन</span><br><span id="t-AKJ">₹0</span></button>
    <button class="tile" data-f="JA" aria-pressed="false"><b class="num" id="c-JA">0</b><span>JA · जिनेन्द्र एजेंसी</span><br><span id="t-JA">₹0</span></button>
@@ -41,14 +41,7 @@
 </header>
 <nav class="wrap tabs" id="tabs"><a href="#bills" data-v="bills">बिल</a><a href="#rates" data-v="rates">परचेज रेट लिस्ट</a></nav>
 <main class="wrap" id="v-bills">
- <label class="drop" id="drop" for="file">
-  <div>
-   <h2>बिल की फोटो या PDF यहाँ डालें</h2>
-   <p>एक साथ कई बिल चुन सकते हैं। मोबाइल पर कैमरा से फोटो भी ले सकते हैं। PDF का पहला पेज पढ़ा जाएगा।</p>
-   <p class="pick"><span class="btn main">बिल चुनें</span></p>
-  </div>
- </label>
- <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+ <div class="addrow"><button class="btn main big" id="add" type="button">+ नया बिल जोड़ें</button></div>
  <div class="bar">
   <input id="q" type="search" placeholder="पार्टी, बिल नंबर या रकम से खोजें">
   <button class="btn" id="all">सभी बिल</button>
@@ -69,9 +62,26 @@
  <div class="scroll"><table id="rt"></table></div>
  <p class="meta small">मार्केट रेट Claude इंटरनेट से ढूँढ़कर बताता है (GST से पहले); यह अंदाज़ा है, पक्का भाव नहीं। हर रेट के नीचे उसका स्रोत दिया है।</p>
 </main>
-<dialog id="dlg"><img id="big" alt="बिल"><p id="bigmsg" class="meta"></p></dialog>
+<dialog id="ed"><form id="ef" method="dialog">
+ <h2 id="etitle">नया बिल</h2>
+ <div class="grid">
+  <label>फर्म<select id="ffirm"><option value="AKJ">AKJ · अनिल कुमार जैन</option><option value="JA">JA · जिनेन्द्र एजेंसी</option><option value="PB">PB · पटवारी ब्रदर्स</option><option value="UNKNOWN">? पता नहीं</option></select></label>
+  <label>पार्टी (सप्लायर)<input id="fparty" list="dparty" required></label>
+  <label>बिल नंबर<input id="fbill"></label>
+  <label>तारीख<input id="fdate" type="date"></label>
+ </div>
+ <div class="scroll"><table class="items"><thead><tr><th>आइटम</th><th>यूनिट</th><th class="n">मात्रा</th><th class="n">रेट (GST से पहले)</th><th class="n">GST %</th><th class="n">रकम</th><th></th></tr></thead><tbody id="frows"></tbody></table></div>
+ <button class="btn" type="button" id="addrow">+ आइटम</button>
+ <div class="grid">
+  <label>GST कुल<input id="fgst" type="number" step="0.01" inputmode="decimal"></label>
+  <label>बिल की कुल रकम<input id="famt" type="number" step="0.01" inputmode="decimal"></label>
+  <label class="wide">नोट<input id="fnote"></label>
+ </div>
+ <p id="ferr" class="err"></p>
+ <div class="act"><button class="btn" type="button" id="fcancel">रद्द करें</button><button class="btn main" type="submit" id="fsave">सेव करें</button></div>
+</form></dialog>
+<datalist id="ditem"></datalist><datalist id="dparty"></datalist><datalist id="dunit"><option value="kg"><option value="pc"><option value="box"><option value="bag"><option value="tin"><option value="ltr"><option value="dozen"><option value="case"><option value="pkt"></datalist>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<script src="vendor/pdf.min.js" defer></script>
-<script src="app.js?v=1" defer></script>
+<script src="app.js?v=2" defer></script>
 </body>
 </html>
