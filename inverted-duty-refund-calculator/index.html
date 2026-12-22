@@ -189,79 +189,84 @@
     </div>
     <div class="gerr" id="gErr" role="alert" hidden></div>
     <div class="gres" id="gRes" hidden></div>
-    <div class="grid2">
-      <div class="field"><label for="gName">Business name <small>optional</small></label><input id="gName" maxlength="120"></div>
-      <div class="field"><label for="gMobile">Mobile / WhatsApp <small>optional</small></label><input id="gMobile" inputmode="tel" maxlength="15"></div>
-    </div>
-    <div class="field" style="margin-top:14px"><label for="gEmail">Email <small>optional</small></label><input id="gEmail" type="email" maxlength="120"></div>
+    <div class="field" style="margin-top:14px"><label for="gMobile">Mobile / WhatsApp <small>optional</small></label><input id="gMobile" inputmode="tel" maxlength="15"></div>
     <div class="btn-row" style="margin-top:18px"><button class="btn btn-navy" type="submit" id="gGo">Open the calculator</button></div>
-    <p class="privacy">Your GSTIN, the details above and the refund figure you calculate are saved with Jinovate so we can help you with the claim. The GSTR-1 and GSTR-2B files you upload are read only inside your browser; they are never sent to us.</p>
+    <p class="privacy">Your GSTIN, mobile number and the refund figure you calculate are saved with Jinovate so we can help you with the claim. The GSTR-1 and GSTR-2B files you upload are read only inside your browser; they are never sent to us.</p>
   </form>
 </section>
 
 <div class="wrap tool" id="tool" hidden>
   <form class="panel" id="idrForm" novalidate autocomplete="off">
     <div class="profile" id="profile"></div>
-    <h2>Your refund period and returns</h2>
-    <p class="hint">Pick the months, upload the returns, check the rates. Everything recalculates as you go.</p>
+    <h2>Just 3 numbers</h2>
+    <p class="hint">Pick the month and fill the three boxes from your GSTR-1 and GSTR-3B. The refund appears on the right as you type.</p>
 
     <fieldset class="fs">
-      <legend>Refund period <span class="badge" id="ruleBadge">New formula</span></legend>
+      <legend>Month <span class="badge" id="ruleBadge">New formula</span></legend>
       <div class="grid2">
-        <div class="field"><label for="pFrom">From month</label><select id="pFrom"></select></div>
-        <div class="field"><label for="pTo">To month</label><select id="pTo"></select></div>
+        <div class="field"><label for="pFrom">From</label><select id="pFrom"></select></div>
+        <div class="field"><label for="pTo">To <small>same month for one month</small></label><select id="pTo"></select></div>
       </div>
       <span class="note" id="ruleNote" style="display:block;margin-top:8px"></span>
     </fieldset>
 
     <fieldset class="fs">
-      <legend>Upload returns <span class="tag">optional</span></legend>
+      <legend>Your figures for the period</legend>
+      <div class="field"><label for="qInv">1. Sales at the lower GST rate <small>taxable value</small></label>
+        <div class="grid2" style="grid-template-columns:minmax(0,1fr) 120px;gap:10px"><div class="money"><input id="qInv" inputmode="decimal" placeholder="e.g. 15,00,000"></div><select id="qRate" aria-label="GST rate on these sales"><option value="5" selected>at 5%</option><option value="12">at 12%</option><option value="3">at 3%</option><option value="1.5">at 1.5%</option><option value="1">at 1%</option><option value="0.25">at 0.25%</option><option value="0.1">at 0.1%</option><option value="6">at 6%</option></select></div></div>
+      <div class="field" style="margin-top:14px"><label for="mInputs">2. GST credit on purchases of goods <small>ITC, from GSTR-3B</small></label><div class="money"><input id="mInputs" inputmode="decimal" placeholder="e.g. 1,80,000"></div></div>
+      <div class="field" style="margin-top:14px"><label for="qOther">3. All your other sales <small>at higher rates and exports – 0 if none</small></label><div class="money"><input id="qOther" inputmode="decimal" placeholder="0"></div></div>
+      <span class="note" style="display:block;margin-top:8px">GST on the lower-rate sales is worked out for you. Nil-rated and exempt sales are left out, as the rule requires.</span>
+    </fieldset>
+
+    <details class="working" id="more" style="margin-top:6px">
+      <summary>More options <span class="small">– services ITC, upload returns, exact rates</span></summary>
+      <div class="inner">
+      <div class="grid2">
+        <div class="field"><label for="mServices">GST credit on services <small>counts from Nov 2026</small></label><div class="money"><input id="mServices" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="mExempt">Nil-rated / exempt sales <small>shown only</small></label><div class="money"><input id="mExempt" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="mLedger">Credit ledger balance <small>refund capped at this</small></label><div class="money"><input id="mLedger" inputmode="decimal" placeholder="leave blank"></div></div>
+        <div class="field"><label for="mRev">Less: ITC reversed <small>Rule 42/43, others</small></label><div class="money"><input id="mRev" inputmode="decimal" placeholder="0"></div></div>
+      </div>
+
+      <h3 style="font-size:16px;color:var(--navy);margin:20px 0 8px">Or upload your returns – the figures are read for you</h3>
       <div class="grid2">
         <label class="drop" id="dropG1">
           <strong>GSTR-1</strong>
-          <span class="small">Excel or JSON downloaded from the GST portal, the GSTR-1 offline-tool workbook, or an annual consolidated GSTR-1 Excel. One file per month is fine.</span>
+          <span class="small">Excel or JSON from the GST portal, the offline-tool workbook, or an annual GSTR-1 Excel.</span>
           <input type="file" id="fG1" accept=".xlsx,.xls,.json" multiple>
         </label>
         <label class="drop" id="drop2B">
           <strong>GSTR-2B</strong>
-          <span class="small">The Excel from GST portal → Returns dashboard → GSTR-2B → Download Excel. One file per month.</span>
+          <span class="small">Portal → Returns dashboard → GSTR-2B → Download Excel. One file per month.</span>
           <input type="file" id="f2B" accept=".xlsx,.xls" multiple>
         </label>
       </div>
       <ul class="files" id="fileList"></ul>
       <span class="note" id="loadNote"></span>
-    </fieldset>
+      <p class="small" style="margin-top:8px">If you upload returns, leave boxes 1 to 3 empty – otherwise they are added on top.</p>
 
-    <fieldset class="fs">
-      <legend>Outward supplies in the period</legend>
-      <p class="small" style="margin-bottom:8px">Tick the rates at which your <b>output</b> is taxed lower than your inputs – that is the inverted-rated turnover (A). Rate lines are taken separately, so a bill with both 5% and 18% items is split correctly.</p>
+      <h3 style="font-size:16px;color:var(--navy);margin:20px 0 8px">Sales by GST rate</h3>
+      <p class="small" style="margin-bottom:8px">Ticked rates count as the lower-rate (inverted) sales.</p>
       <div class="scroll"><table class="rtab" id="rateTab"><thead><tr><th>Rate</th><th>Inverted?</th><th>Taxable value</th><th>Tax</th></tr></thead><tbody></tbody></table></div>
-      <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-outline" id="addRate">+ Add a rate line by hand</button></div>
-      <div class="grid2" style="margin-top:14px">
-        <div class="field"><label for="mZero">Zero-rated supplies <small>exports, SEZ – in ATT</small></label><div class="money"><input id="mZero" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="mExempt">Nil-rated, exempt, non-GST <small>left out of ATT</small></label><div class="money"><input id="mExempt" inputmode="decimal" placeholder="0"></div></div>
-      </div>
-      <span class="note" style="display:block;margin-top:6px">These two boxes add to what is read from GSTR-1. Lines in GSTR-1 at 0% are treated as nil-rated.</span>
-    </fieldset>
+      <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-outline" id="addRate">+ Add a rate line</button></div>
 
-    <fieldset class="fs">
-      <legend>Input tax credit availed in the period</legend>
       <div id="supWrap" hidden>
-        <p class="small" style="margin-bottom:8px">From your GSTR-2B. Mark each supplier as goods (inputs), services, capital goods or blocked credit. Your choices are remembered on this device for next month.</p>
+        <h3 style="font-size:16px;color:var(--navy);margin:20px 0 8px">Suppliers from GSTR-2B</h3>
+        <p class="small" style="margin-bottom:8px">Mark each supplier as goods, services, capital goods or blocked credit. Remembered on this device.</p>
         <div class="field" style="margin-bottom:8px"><label for="supFind">Find a supplier</label><input id="supFind" placeholder="Name or GSTIN"></div>
         <div class="sup"><table class="rtab" id="supTab"><thead><tr><th>Supplier</th><th>ITC</th><th>Type</th></tr></thead><tbody></tbody></table></div>
       </div>
-      <div class="grid2" style="margin-top:14px">
-        <div class="field"><label for="mInputs">ITC on inputs (goods) <small>added to 2B</small></label><div class="money"><input id="mInputs" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="mServices">ITC on input services <small>added to 2B</small></label><div class="money"><input id="mServices" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="mRcm">RCM ITC on services, availed in 3B <small>freight, legal etc.</small></label><div class="money"><input id="mRcm" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="mCap">Capital goods ITC for the period <small>1/60 per month, from Apr 2027</small></label><div class="money"><input id="mCap" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="mRev">Less: reversals <small>Rule 42/43, others</small></label><div class="money"><input id="mRev" inputmode="decimal" placeholder="0"></div></div>
-        <div class="field"><label for="m3b">ITC on goods availed in GSTR-3B <small>optional – replaces the 2B figure</small></label><div class="money"><input id="m3b" inputmode="decimal" placeholder="leave blank"></div></div>
-        <div class="field"><label for="mLedger">Credit ledger balance <small>optional cap</small></label><div class="money"><input id="mLedger" inputmode="decimal" placeholder="leave blank"></div></div>
+
+      <h3 style="font-size:16px;color:var(--navy);margin:20px 0 8px">Rarely needed</h3>
+      <div class="grid2">
+        <div class="field"><label for="mZero">Zero-rated supplies <small>if not in box 3</small></label><div class="money"><input id="mZero" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="mRcm">RCM ITC on services <small>freight, legal</small></label><div class="money"><input id="mRcm" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="mCap">Capital goods ITC <small>1/60 per month, from Apr 2027</small></label><div class="money"><input id="mCap" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="m3b">Goods ITC as per GSTR-3B <small>replaces the 2B figure</small></label><div class="money"><input id="m3b" inputmode="decimal" placeholder="leave blank"></div></div>
       </div>
-      <span class="note" style="display:block;margin-top:6px">Only ITC actually availed in GSTR-3B counts. If you did not upload GSTR-2B, type the ITC from GSTR-3B Table 4A here. For refunds, the amount cannot exceed the balance in your electronic credit ledger (Circular 125/44/2019-GST).</span>
-    </fieldset>
+      </div>
+    </details>
 
     <div class="btn-row"><button type="button" class="btn btn-outline" id="resetBtn">Clear all</button><button type="button" class="btn btn-outline" id="exampleBtn">Load an example</button></div>
   </form>
@@ -430,7 +435,7 @@
     e.preventDefault();
     var a = J.analyseGstin($('gGstin').value);
     if (!a.valid){ $('gErr').textContent = a.error; $('gErr').hidden = false; $('gGstin').focus(); return; }
-    profile = { gstin:a.gstin, state:a.state, pan:a.pan, constitution:a.constitution, isCompany:a.isCompany, name:$('gName').value.trim(), mobile:$('gMobile').value.trim(), email:$('gEmail').value.trim() };
+    profile = { gstin:a.gstin, state:a.state, pan:a.pan, constitution:a.constitution, isCompany:a.isCompany, name:'', mobile:$('gMobile').value.trim(), email:'' };
     store.profile = profile; save();
     send({ action:'idrLead', gstin:a.gstin, pan:a.pan, state:a.state, constitution:a.constitution, name:profile.name, mobile:profile.mobile, email:profile.email, page:location.pathname, at:new Date().toString() });
     openTool();
@@ -439,7 +444,7 @@
     cats = (store.cats && store.cats[profile.gstin]) || {};
     $('gate').hidden = true; $('tool').hidden = false;
     $('profile').innerHTML = '<div><strong>'+esc(profile.gstin)+'</strong> · '+esc(profile.name || profile.constitution)+'<br><span class="small">'+esc(profile.state)+' · '+esc(profile.constitution)+'</span></div><button type="button" class="linkbtn" id="chg">Change GSTIN</button>';
-    $('chg').addEventListener('click', function(){ $('tool').hidden = true; $('gate').hidden = false; $('gGstin').value = profile.gstin; $('gName').value = profile.name||''; $('gMobile').value = profile.mobile||''; $('gEmail').value = profile.email||''; showGres(J.analyseGstin(profile.gstin)); $('gGstin').focus(); });
+    $('chg').addEventListener('click', function(){ $('tool').hidden = true; $('gate').hidden = false; $('gGstin').value = profile.gstin; $('gMobile').value = profile.mobile||''; showGres(J.analyseGstin(profile.gstin)); $('gGstin').focus(); });
     run();
   }
 
@@ -519,6 +524,9 @@
     g1Files.forEach(function(f){ (f.lines||[]).forEach(function(l){ lines.push(l); }); });
     var ms = months(), m0 = ms[0];
     manualRates.forEach(function(r){ if (r.taxable||r.tax) lines.push({ month:'', cat: Number(r.rate)>0?'taxable':'exempt', rate:Number(r.rate)||0, taxable:J.num(r.taxable), tax:J.num(r.tax), src:'Manual' }); });
+    var qi = parseNum($('qInv')), qr = Number($('qRate').value)||5, qo = parseNum($('qOther'));
+    if (qi) lines.push({ month:'', cat:'taxable', rate:qr, taxable:qi, tax:J.r2(qi*qr/100), src:'Quick' });
+    if (qo) lines.push({ month:'', cat:'taxable', rate:100, taxable:qo, tax:0, src:'Quick' });
     var z = parseNum($('mZero')), x = parseNum($('mExempt'));
     if (z) lines.push({ month:'', cat:'zero', rate:0, taxable:z, tax:0, src:'Manual' });
     if (x) lines.push({ month:'', cat:'exempt', rate:0, taxable:x, tax:0, src:'Manual' });
@@ -533,7 +541,7 @@
   function renderRates(res){
     var tb = $('rateTab').tBodies[0], html = '';
     res.byRate.forEach(function(r){
-      html += '<tr><td>'+r.rate+'%</td><td style="text-align:center"><input type="checkbox" data-rate="'+r.rate+'"'+(r.inverted?' checked':'')+' aria-label="Inverted at '+r.rate+'%"></td><td>'+inr(r.taxable)+'</td><td>'+inr(r.tax)+'</td></tr>';
+      html += '<tr><td>'+(r.rate===100?'Other sales':r.rate+'%')+'</td><td style="text-align:center">'+(r.rate===100?'':'<input type="checkbox" data-rate="'+r.rate+'"'+(r.inverted?' checked':'')+' aria-label="Inverted at '+r.rate+'%">')+'</td><td>'+inr(r.taxable)+'</td><td>'+inr(r.tax)+'</td></tr>';
     });
     manualRates.forEach(function(r,i){
       html += '<tr><td><input class="cell" data-m="'+i+'" data-f="rate" value="'+esc(r.rate)+'" inputmode="decimal" aria-label="Rate %" style="min-width:60px"></td><td class="small" style="text-align:center">by hand</td><td><input class="cell" data-m="'+i+'" data-f="taxable" value="'+esc(r.taxable)+'" inputmode="decimal" aria-label="Taxable value"></td><td><input class="cell" data-m="'+i+'" data-f="tax" value="'+esc(r.tax)+'" inputmode="decimal" aria-label="Tax"></td></tr>';
@@ -608,6 +616,7 @@
     var pre = J.compute({ months:ms, invertedRates:[], outward:outward, itc:[] });
     if (!invertedUser && pre.byRate.length) inverted = defaultInverted(pre.byRate, itcRateWeights());
     if (!inverted) inverted = [];
+    if (parseNum($('qInv')) && inverted.indexOf(Number($('qRate').value))<0) inverted = inverted.concat([Number($('qRate').value)]);
     var rcm = parseNum($('mRcm'));
     var rcmObj = {}; if (rcm) rcmObj[ms[ms.length-1]] = rcm;
     var ledgerRaw = $('mLedger').value.trim();
@@ -621,7 +630,7 @@
     // Verdict
     if (!have){ $('vTitle').textContent='Upload or enter your figures'; $('vSub').textContent='The refund you can claim appears here.'; $('vAmt').textContent=''; }
     else if (r.claimable<=0){ $('vTitle').textContent='No refund for this period'; $('vSub').textContent='Tax on the inverted supply is more than the ITC that goes with it.'; $('vAmt').textContent=inr(0,0); }
-    else { $('vTitle').textContent='Refund you can claim'; $('vSub').textContent='For '+J.monthLabel(ms[0])+(ms.length>1?' to '+J.monthLabel(ms[ms.length-1]):'')+' · up to 90% can come provisionally'; $('vAmt').textContent=inr(r.claimable,0); }
+    else { var rough = !g1Files.length && !b2Files.length; $('vTitle').textContent= rough ? 'Approximate refund' : 'Refund you can claim'; $('vSub').textContent='For '+J.monthLabel(ms[0])+(ms.length>1?' to '+J.monthLabel(ms[ms.length-1]):'')+(rough?' · rough estimate – exact figure after Jinovate checks your returns':' · up to 90% can come provisionally'); $('vAmt').textContent=inr(r.claimable,0); }
 
     // KV
     var kv = [
@@ -637,6 +646,8 @@
     kv.push(['Net ITC (B)', P.B]);
     kv.push(['Tax payable on A (D)', r.D]);
     if (r.mode==='old') kv.push(['ITC on inputs + input services (E)', r.old.E]);
+    var keep = {'Inverted-rated turnover (A)':1,'Adjusted total turnover (C)':1,'Net ITC (B)':1,'Tax payable on A (D)':1};
+    kv = kv.filter(function(x){ return keep[x[0]] || Math.abs(x[1])>0.004; });
     var kvh = kv.map(function(x){ return '<li><span>'+esc(x[0])+'</span><span>'+inr(x[1])+'</span></li>'; }).join('');
     kvh += '<li class="tot"><span>Maximum refund, Rule 89(5)</span><span>'+inr(Math.max(0,P.max))+'</span></li>';
     if (r.ledgerBalance!==undefined) kvh += '<li><span>Capped at credit ledger balance</span><span>'+inr(r.ledgerBalance)+'</span></li>';
@@ -700,15 +711,15 @@
   });
   $('resetBtn').addEventListener('click', function(){
     g1Files=[]; b2Files=[]; manualRates=[]; inverted=null; invertedUser=false; delete store.inverted; save();
-    ['mZero','mExempt','mInputs','mServices','mRcm','mCap','mRev','mLedger','m3b'].forEach(function(id){ $(id).value=''; });
+    ['qInv','qOther','mZero','mExempt','mInputs','mServices','mRcm','mCap','mRev','mLedger','m3b'].forEach(function(id){ $(id).value=''; });
     renderFiles(); run();
   });
   $('exampleBtn').addEventListener('click', function(){
-    g1Files=[]; b2Files=[]; manualRates=[{rate:'5',taxable:'1500000',tax:'75000'},{rate:'18',taxable:'250000',tax:'45000'}];
-    inverted=[5]; invertedUser=true; $('mZero').value=''; $('mExempt').value='40000'; $('mInputs').value='160000'; $('mServices').value='12000'; $('mRcm').value=''; $('mCap').value=''; $('mRev').value=''; $('mLedger').value=''; $('m3b').value='';
+    g1Files=[]; b2Files=[]; manualRates=[];
+    inverted=[5]; invertedUser=true; $('qInv').value='1500000'; $('qRate').value='5'; $('qOther').value='250000'; $('mZero').value=''; $('mExempt').value=''; $('mInputs').value='160000'; $('mServices').value=''; $('mRcm').value=''; $('mCap').value=''; $('mRev').value=''; $('mLedger').value=''; $('m3b').value='';
     $('pFrom').value='2026-11'; $('pTo').value='2026-11';
     renderFiles(); run();
-    $('loadNote').textContent = 'Example figures loaded – a manufacturer selling at 5% and buying packing and chemicals at 18%.';
+    $('loadNote').textContent = '';
   });
 
 
