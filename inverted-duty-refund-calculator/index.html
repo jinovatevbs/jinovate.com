@@ -189,7 +189,10 @@
     </div>
     <div class="gerr" id="gErr" role="alert" hidden></div>
     <div class="gres" id="gRes" hidden></div>
-    <div class="field" style="margin-top:14px"><label for="gMobile">Mobile / WhatsApp <small>optional</small></label><input id="gMobile" inputmode="tel" maxlength="15"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="field"><label for="gMobile">Mobile / WhatsApp</label><input id="gMobile" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="10-digit number" required></div>
+      <div class="field"><label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@business.com" required></div>
+    </div>
     <div class="btn-row" style="margin-top:18px"><button class="btn btn-navy" type="submit" id="gGo">Open the calculator</button></div>
     <p class="privacy">Your GSTIN, mobile number and the refund figure you calculate are saved with Jinovate so we can help you with the claim. The GSTR-1 and GSTR-2B files you upload are read only inside your browser; they are never sent to us.</p>
   </form>
@@ -435,7 +438,11 @@
     e.preventDefault();
     var a = J.analyseGstin($('gGstin').value);
     if (!a.valid){ $('gErr').textContent = a.error; $('gErr').hidden = false; $('gGstin').focus(); return; }
-    profile = { gstin:a.gstin, state:a.state, pan:a.pan, constitution:a.constitution, isCompany:a.isCompany, name:'', mobile:$('gMobile').value.trim(), email:'' };
+    var gm = $('gMobile').value.replace(/\D/g,''); if (gm.length===12 && gm.indexOf('91')===0) gm = gm.slice(2);
+    if (!/^[6-9]\d{9}$/.test(gm)){ $('gErr').textContent = 'Please enter a valid 10-digit mobile number.'; $('gErr').hidden = false; $('gMobile').focus(); return; }
+    var ge = $('gEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ge)){ $('gErr').textContent = 'Please enter a valid email address.'; $('gErr').hidden = false; $('gEmail').focus(); return; }
+    profile = { gstin:a.gstin, state:a.state, pan:a.pan, constitution:a.constitution, isCompany:a.isCompany, name:'', mobile:gm, email:ge };
     store.profile = profile; save();
     send({ action:'idrLead', gstin:a.gstin, pan:a.pan, state:a.state, constitution:a.constitution, name:profile.name, mobile:profile.mobile, email:profile.email, page:location.pathname, at:new Date().toString() });
     openTool();
@@ -444,7 +451,7 @@
     cats = (store.cats && store.cats[profile.gstin]) || {};
     $('gate').hidden = true; $('tool').hidden = false;
     $('profile').innerHTML = '<div><strong>'+esc(profile.gstin)+'</strong> · '+esc(profile.name || profile.constitution)+'<br><span class="small">'+esc(profile.state)+' · '+esc(profile.constitution)+'</span></div><button type="button" class="linkbtn" id="chg">Change GSTIN</button>';
-    $('chg').addEventListener('click', function(){ $('tool').hidden = true; $('gate').hidden = false; $('gGstin').value = profile.gstin; $('gMobile').value = profile.mobile||''; showGres(J.analyseGstin(profile.gstin)); $('gGstin').focus(); });
+    $('chg').addEventListener('click', function(){ $('tool').hidden = true; $('gate').hidden = false; $('gGstin').value = profile.gstin; $('gMobile').value = profile.mobile||''; $('gEmail').value = profile.email||''; showGres(J.analyseGstin(profile.gstin)); $('gGstin').focus(); });
     run();
   }
 
@@ -749,7 +756,8 @@
   });
   prefillApply();
 
-  if (profile && profile.gstin){ cats = (store.cats && store.cats[profile.gstin]) || {}; openTool(); }
+  if (profile && profile.gstin && !(profile.mobile && profile.email)) { $('gGstin').value = profile.gstin; showGres(J.analyseGstin(profile.gstin)); }
+  if (profile && profile.gstin && profile.mobile && profile.email){ cats = (store.cats && store.cats[profile.gstin]) || {}; openTool(); }
 })();
 </script>
 </main>
