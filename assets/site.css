@@ -288,3 +288,7 @@ h3{font-family:var(--font-body);font-weight:600;font-size:19px;line-height:1.3}
 .svc-cta h2{color:#fff}
 .svc-cta p{color:var(--on-navy-muted);margin:14px auto 0;max-width:56ch}
 .svc-cta .btn-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+
+/* GST refund promo (home) */
+.refund-promo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:center}
+@media (max-width:860px){.refund-promo{grid-template-columns:1fr}}
