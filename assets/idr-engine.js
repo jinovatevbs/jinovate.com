@@ -220,6 +220,12 @@
       });
       if (a !== null) out.summary = { itcOther: r2(a - cn), rcm: r2(rc) };
     }
+    ['B2BA', 'ISD', 'B2B-CDNRA'].forEach(function (nm) {
+      var sn = names.filter(function (n) { return n.trim().toUpperCase() === nm; })[0];
+      if (!sn) return;
+      var cnt = (book[sn] || []).filter(function (r) { return r && r.some(function (x) { return /^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/.test(String(x || '').trim()); }); }).length;
+      if (cnt) out.warnings.push(nm + ' in "' + out.file + '" has ' + cnt + ' row(s), which are not read – add that ITC by hand if it was availed.');
+    });
     if (!out.month) out.warnings.push('Could not read the tax period from the GSTR-2B file "' + out.file + '".');
     if (!out.docs.length) out.warnings.push('No B2B documents found in "' + out.file + '". Is this the GSTR-2B Excel downloaded from the GST portal?');
     return out;
@@ -265,12 +271,15 @@
       var cPer = col(/return period/), cRate = col(/^rate$/), cTx = col(/taxable value/);
       var cI = col(/^igst|^integrated tax/), cC = col(/^cgst|^central tax/), cS = col(/^sgst|^state/);
       var cNote = col(/note type|document type/), cInvType = col(/invoice type/), cExpType = col(/export type/);
+      var cApp = col(/applicable %/), cRc = col(/^reverse charge/);
       var hasTax = cI >= 0 || cC >= 0;
       for (var j = hi + 1; j < rows.length; j++) {
         var row = rows[j]; if (!row) continue;
         var tx = num(row[cTx]); if (!tx) continue;
         var rt = num(row[cRate]);
-        var tax = hasTax ? num(row[cI]) + num(row[cC]) + num(row[cS]) : tx * rt / 100;
+        var app = cApp >= 0 ? num(row[cApp]) : 0;
+        var tax = hasTax ? num(row[cI]) + num(row[cC]) + num(row[cS]) : tx * rt / 100 * (app === 65 ? 0.65 : 1);
+        if (cRc >= 0 && /^y/i.test(String(row[cRc] || ''))) out.rcmOut = (out.rcmOut || 0) + 1;
         var sign = 1;
         if ((type === 'cdnr' || type === 'cdnur') && /^c/i.test(String(row[cNote] || ''))) sign = -1;
         var zero = type === 'exp' || (cInvType >= 0 && /sez/i.test(String(row[cInvType] || '')));
@@ -281,6 +290,7 @@
       }
     });
     if (!out.lines.length) out.warnings.push('No outward supply rows found in "' + out.file + '". Upload the GSTR-1 Excel/JSON downloaded from the GST portal, or enter figures by hand.');
+    if (out.rcmOut) out.warnings.push(out.rcmOut + ' outward line(s) are under reverse charge – the tax on them is paid by the buyer, so check the tax payable (D) for those.');
     return out;
   }
 
@@ -295,7 +305,7 @@
         pushLine(out, mk, rt, (sign || 1) * tx, (sign || 1) * tax, src, zero);
       });
     }
-    (j.b2b || []).forEach(function (c) { (c.inv || []).forEach(function (inv) { var z = /sez/i.test(inv.inv_typ || '') ; itms(inv.itms, z ? 'SEZ supplies' : 'B2B', z); }); });
+    (j.b2b || []).forEach(function (c) { (c.inv || []).forEach(function (inv) { var z = /^sew|sez/i.test(inv.inv_typ || '') ; if (/^y/i.test(inv.rchrg || '')) out.rcmOut = (out.rcmOut || 0) + 1; itms(inv.itms, z ? 'SEZ supplies' : 'B2B', z); }); });
     (j.b2cl || []).forEach(function (c) { (c.inv || []).forEach(function (inv) { itms(inv.itms, 'B2C large'); }); });
     (j.b2cs || []).forEach(function (r) { pushLine(out, mk, num(r.rt), num(r.txval), num(r.iamt) + num(r.camt) + num(r.samt), 'B2C small', false); });
     (j.exp || []).forEach(function (c) { (c.inv || []).forEach(function (inv) { itms(inv.itms, 'Exports', true); }); });
@@ -362,11 +372,13 @@
     else if (inp.rcmServiceItc) Object.keys(inp.rcmServiceItc).forEach(function (m) { var v = num(inp.rcmServiceItc[m]); rcm += v; if (m >= NEW_RULE_FROM) rcmEligible += v; });
     var capAttr = months.length && months[months.length - 1] >= CG_FROM ? num(inp.capitalAttributable) : 0;
     var rev = num(inp.reversals);
+    var itcIn2B = itcIn;
+    if (inp.inputsOverride !== null && inp.inputsOverride !== undefined && inp.inputsOverride !== '') itcIn = num(inp.inputsOverride);
 
     var mode = formulaFor(months);
     var res = { mode: mode, months: months, A: r2(A), D: r2(D), C: r2(C), zero: r2(zero), exempt: r2(exempt), otherTaxable: r2(other),
       byRate: Object.keys(byRate).map(function (k) { var o = byRate[k]; return { rate: o.rate, taxable: r2(o.taxable), tax: r2(o.tax), inverted: !!inv[k] }; }).sort(function (a, b) { return a.rate - b.rate; }),
-      itcInputs: r2(itcIn), itcServices: r2(itcSvc + rcm), itcServicesEligible: r2(itcSvcEligible + rcmEligible), itcCapital: r2(itcCap), capAttr: r2(capAttr), itcBlocked: r2(itcBlocked), reversals: r2(rev) };
+      itcInputs: r2(itcIn), itcInputs2B: r2(itcIn2B), itcServices: r2(itcSvc + rcm), itcServicesEligible: r2(itcSvcEligible + rcmEligible), itcCapital: r2(itcCap), capAttr: r2(capAttr), itcBlocked: r2(itcBlocked), reversals: r2(rev) };
 
     // Old rule (Notification 14/2022)
     var Bo = itcIn - rev, Eo = itcIn + itcSvc + rcm - rev;
@@ -397,6 +409,7 @@
     if (C && A > C + 0.5) w.push('Inverted turnover is more than adjusted total turnover – please check the figures.');
     if (primary.max < 0) w.push('The formula gives a negative figure: tax payable on the inverted supply is more than the ITC attributable to it, so no refund arises for this period.');
     if (mode === 'mixed') w.push('This period runs across 1 November 2026. The new formula (Notification 05/2026-CT) is shown, with input-service ITC counted only for months from November 2026. The old formula is shown for comparison – file each side of the date separately if your officer prefers.');
+    if (inp.inputsOverride !== null && inp.inputsOverride !== undefined && inp.inputsOverride !== '' && itcIn2B && Math.abs(itcIn2B - itcIn) > 1) w.push('ITC on inputs as per GSTR-3B (₹' + r2(itcIn) + ') differs from GSTR-2B (₹' + r2(itcIn2B) + ') by ₹' + r2(itcIn - itcIn2B) + '. Only ITC that is in GSTR-2B and availed in GSTR-3B is refundable – check the difference before filing.');
     if (itcBlocked) w.push('ITC marked as blocked/ineligible (₹' + r2(itcBlocked) + ') has been left out of Net ITC.');
     if (itcCap && !capAttr) w.push('ITC on capital goods is not part of Net ITC for this period (it counts only for capital goods with ITC availed from 1 April 2027, at 1/60 per month).');
     res.warnings = w;

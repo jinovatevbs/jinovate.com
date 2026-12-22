@@ -257,6 +257,7 @@
         <div class="field"><label for="mRcm">RCM ITC on services, availed in 3B <small>freight, legal etc.</small></label><div class="money"><input id="mRcm" inputmode="decimal" placeholder="0"></div></div>
         <div class="field"><label for="mCap">Capital goods ITC for the period <small>1/60 per month, from Apr 2027</small></label><div class="money"><input id="mCap" inputmode="decimal" placeholder="0"></div></div>
         <div class="field"><label for="mRev">Less: reversals <small>Rule 42/43, others</small></label><div class="money"><input id="mRev" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="m3b">ITC on goods availed in GSTR-3B <small>optional – replaces the 2B figure</small></label><div class="money"><input id="m3b" inputmode="decimal" placeholder="leave blank"></div></div>
         <div class="field"><label for="mLedger">Credit ledger balance <small>optional cap</small></label><div class="money"><input id="mLedger" inputmode="decimal" placeholder="leave blank"></div></div>
       </div>
       <span class="note" style="display:block;margin-top:6px">Only ITC actually availed in GSTR-3B counts. If you did not upload GSTR-2B, type the ITC from GSTR-3B Table 4A here. For refunds, the amount cannot exceed the balance in your electronic credit ledger (Circular 125/44/2019-GST).</span>
@@ -610,7 +611,7 @@
     var rcm = parseNum($('mRcm'));
     var rcmObj = {}; if (rcm) rcmObj[ms[ms.length-1]] = rcm;
     var ledgerRaw = $('mLedger').value.trim();
-    var inp = { months:ms, invertedRates:inverted, outward:outward, itc:itcDocs(), rcmServiceItc:rcmObj, capitalAttributable:parseNum($('mCap')), reversals:parseNum($('mRev')), ledgerBalance: ledgerRaw===''?null:J.num(ledgerRaw) };
+    var inp = { months:ms, invertedRates:inverted, outward:outward, itc:itcDocs(), rcmServiceItc:rcmObj, capitalAttributable:parseNum($('mCap')), reversals:parseNum($('mRev')), ledgerBalance: ledgerRaw===''?null:J.num(ledgerRaw), inputsOverride: $('m3b').value.trim()===''?null:J.num($('m3b').value) };
     var r = J.compute(inp);
     if (!typing) renderRates(r);
     renderSuppliers();
@@ -699,12 +700,12 @@
   });
   $('resetBtn').addEventListener('click', function(){
     g1Files=[]; b2Files=[]; manualRates=[]; inverted=null; invertedUser=false; delete store.inverted; save();
-    ['mZero','mExempt','mInputs','mServices','mRcm','mCap','mRev','mLedger'].forEach(function(id){ $(id).value=''; });
+    ['mZero','mExempt','mInputs','mServices','mRcm','mCap','mRev','mLedger','m3b'].forEach(function(id){ $(id).value=''; });
     renderFiles(); run();
   });
   $('exampleBtn').addEventListener('click', function(){
     g1Files=[]; b2Files=[]; manualRates=[{rate:'5',taxable:'1500000',tax:'75000'},{rate:'18',taxable:'250000',tax:'45000'}];
-    inverted=[5]; invertedUser=true; $('mZero').value=''; $('mExempt').value='40000'; $('mInputs').value='160000'; $('mServices').value='12000'; $('mRcm').value=''; $('mCap').value=''; $('mRev').value=''; $('mLedger').value='';
+    inverted=[5]; invertedUser=true; $('mZero').value=''; $('mExempt').value='40000'; $('mInputs').value='160000'; $('mServices').value='12000'; $('mRcm').value=''; $('mCap').value=''; $('mRev').value=''; $('mLedger').value=''; $('m3b').value='';
     $('pFrom').value='2026-11'; $('pTo').value='2026-11';
     renderFiles(); run();
     $('loadNote').textContent = 'Example figures loaded – a manufacturer selling at 5% and buying packing and chemicals at 18%.';
