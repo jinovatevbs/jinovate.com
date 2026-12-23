@@ -1,6 +1,6 @@
 /* Nawa Shop बिल डेस्क – screens. This file is public and holds no data or keys; everything comes from the server after login. */
 'use strict';
-const API = 'PASTE_APPS_SCRIPT_EXEC_URL_HERE';
+const API = 'https://script.google.com/macros/s/AKfycbzyFe0KFm7IigHxOzPuWAbr4C13WZqdO5Yw62KZIAO-r6yvLr1IdbGcgz7JQBaGm8Xd/exec';
 const FIRMS = { AKJ: 'M/s Anil Kumar Jain', JA: 'Jinendra Agency', PB: 'Patwari Brothers', UNKNOWN: 'जाँचना है' };
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
