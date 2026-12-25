@@ -1,6 +1,6 @@
 /* Jinovate Business Solutions service worker: network first, app shell offline. API calls never cached. */
-var C = 'jbs-v2';
-var SHELL = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'icon-192.png', 'manifest.webmanifest'];
+var C = 'jbs-v3';
+var SHELL = ['./', 'index.html', 'app.css?v=2', 'app.js?v=3', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
