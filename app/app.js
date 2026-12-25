@@ -106,8 +106,8 @@ function header(title, sub, back) {
     (navigator.onLine === false ? '<div style="background:#FDE8E6;color:#B42318;padding:8px 12px;font-weight:700;font-size:14px">📵 ' + tx('Net nahi hai. Entry phone mein save hogi.', 'नेट नहीं है। एंट्री फ़ोन में सेव होगी।') + '</div>' : '');
 }
 function navItems() {
-  if (isOwner()) return [['aaj', 'Aaj', 'aaj'], ['route', 'Route', 'route'], ['report', 'Report', 'chart']];
-  return [['route', tx('Mera route', 'मेरा रूट'), 'route'], ['din', tx('Mera din', 'मेरा दिन'), 'day']];
+  if (isOwner()) return [['aaj', 'Aaj', 'aaj'], ['route', 'Route', 'route'], ['counter', 'Counter sale', 'shop'], ['report', 'Report', 'chart']];
+  return [['route', tx('Mera route', 'मेरा रूट'), 'route'], ['counter', tx('Counter sale', 'काउंटर सेल'), 'shop'], ['din', tx('Mera din', 'मेरा दिन'), 'day']];
 }
 function nav() {
   return '<nav class="nav">' + navItems().map(function (n) { var on = V.tab === n[0] || (n[0] === 'route' && ['ghar', 'change', 'give', 'chhutti'].indexOf(V.tab) >= 0); return '<button class="' + (on ? 'on' : '') + '" data-go="' + n[0] + '">' + svg(n[2]) + '<span>' + esc(n[1]) + '</span></button>'; }).join('') + '</nav>';
