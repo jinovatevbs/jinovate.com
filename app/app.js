@@ -106,15 +106,15 @@ function header(title, sub, back) {
     (navigator.onLine === false ? '<div style="background:#FDE8E6;color:#B42318;padding:8px 12px;font-weight:700;font-size:14px">📵 ' + tx('Net nahi hai. Entry phone mein save hogi.', 'नेट नहीं है। एंट्री फ़ोन में सेव होगी।') + '</div>' : '');
 }
 function navItems() {
-  if (isOwner()) return [['aaj', 'Aaj', 'aaj'], ['route', 'Route', 'route'], ['counter', 'Counter sale', 'shop'], ['report', 'Report', 'chart']];
-  return [['route', tx('Mera route', 'मेरा रूट'), 'route'], ['counter', tx('Counter sale', 'काउंटर सेल'), 'shop'], ['din', tx('Mera din', 'मेरा दिन'), 'day']];
+  if (isOwner()) return [['aaj', 'Aaj', 'aaj'], ['route', 'Route', 'route'], ['report', 'Report', 'chart']];
+  return [['route', tx('Mera route', 'मेरा रूट'), 'route'], ['din', tx('Mera din', 'मेरा दिन'), 'day']];
 }
 function nav() {
   return '<nav class="nav">' + navItems().map(function (n) { var on = V.tab === n[0] || (n[0] === 'route' && ['ghar', 'change', 'give', 'chhutti'].indexOf(V.tab) >= 0); return '<button class="' + (on ? 'on' : '') + '" data-go="' + n[0] + '">' + svg(n[2]) + '<span>' + esc(n[1]) + '</span></button>'; }).join('') + '</nav>';
 }
 function menu() {
   if (!V.menu) return '';
-  var items = isOwner() ? [['customers', '🏠 Ghar (grahak) list'], ['items', '🛍️ Saman list'], ['staff', '👥 Staff aur codes']] : [];
+  var items = isOwner() ? [['customers', '🏠 Ghar (grahak) list'], ['staff', '👥 Staff aur codes']] : [];
   if (isJ()) items.unshift(['clients', '🏢 Client badlo']);
   items.push(['password', '🔑 ' + tx('Password badlo', 'पासवर्ड बदलो')], ['logout', '🚪 Logout']);
   return '<div class="menu" data-act="closemenu"><div class="pnl" role="dialog" aria-label="Menu"><div class="who"><b>' + esc(S.user.name || ('Code ' + S.user.code)) + '</b><p class="rs">' + esc(S.user.role + ' · Code ' + S.user.code) + (S.clientName ? ' · ' + esc(S.clientName) : '') + '</p></div>' +
@@ -223,7 +223,7 @@ function getLoc() {
     navigator.geolocation.getCurrentPosition(function (p) { clearTimeout(to); LOC = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; res(LOC); }, function () { clearTimeout(to); res({}); }, { enableHighAccuracy: true, timeout: 6500, maximumAge: 60000 });
   });
 }
-function withLoc(d) { return getLoc().then(function (l) { if (l.lat) { d.lat = l.lat; d.lng = l.lng; d.acc = l.acc; } return d; }); }
+function withLoc(d) { return Promise.resolve(d); } /* location tracking band (Sir 25-12-2026) */
 function house() { return V.route && V.route.customers.find(function (x) { return x.id === V.cust; }); }
 
 /* ---------- ghar ka page ---------- */
@@ -242,7 +242,7 @@ function gharView() {
     return header(nm, shiftName(V.shift) + ' · ' + c.address, true) + '<div class="body">' +
       '<div class="card row"><div class="grow"><p class="rs">' + tx('Aaj dena hai', 'आज देना है') + '</p>' + pills(c.cow, c.bh) + (c.changed ? '<p class="rs" style="margin-top:4px">' + tx('Roz ka', 'रोज़ का') + ': ' + L(c.defCow + c.defBh) + (c.remark ? ' · ' + esc(c.remark) : '') + '</p>' : '') + '</div>' + delivBtn(c) + '</div>' +
       '<div class="card"><p class="lb">⚡ ' + tx('Aaj ke liye turant badlo', 'आज के लिए तुरंत बदलो') + '</p><div class="qk">' + b.join('') + '</div></div>' +
-      '<div class="grid2"><button class="btn out" data-go="change">✏️ ' + tx('Aur doodh badlo', 'और दूध बदलो') + '</button><button class="btn out" data-go="give">🛍️ ' + tx('Saman diya', 'सामान दिया') + '</button></div>' +
+      '<div class="grid2"><button class="btn out" data-go="change">✏️ ' + tx('Aur doodh badlo', 'और दूध बदलो') + '</button></div>' +
       '<button class="btn out" data-go="chhutti">🏖️ ' + tx('Chhutti daalo', 'छुट्टी डालो') + '</button>' +
       (c.given.length ? '<p class="sec">' + tx('Aaj is ghar ko saman', 'आज इस घर को सामान') + '</p><div class="list">' + c.given.map(function (g) { return '<div class="li"><div class="grow">🛍️ ' + esc(g.item) + ' · ' + Q(g.qty) + ' ' + esc(g.unit) + '</div><button class="btn out sm" data-delgiven="' + esc(g.id) + '">' + tx('Hatao', 'हटाओ') + '</button></div>'; }).join('') + '</div>' : '') +
       (!c.hasLoc ? '<button class="btn out" data-act="houseloc">📍 ' + tx('Ghar ki location save karo', 'घर की लोकेशन सेव करो') + '</button><p class="rs" style="text-align:center">' + tx('Ghar ke darwaze par khade hoke dabao (sirf ek baar)', 'घर के दरवाज़े पर खड़े होकर दबाओ (सिर्फ़ एक बार)') + '</p>' : '') + '</div>';
